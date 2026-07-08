@@ -1,0 +1,47 @@
+# Stock Checker Development Log
+
+A specific, dated record of what was built and decided. Read this when picking up after a break.
+
+---
+
+## Project at a glance
+
+- **Workspace**: stock-checker
+- **What it is**: generic product stock & price watcher — any URL, scheduled checks, dashboard + Discord alerts
+- **Stack**: TypeScript, Hono on Cloudflare Workers, D1 (SQLite), React + Vite, Vitest
+- **Hosting**: Cloudflare Workers free tier (planned; not yet deployed)
+- **Repo**: no remote yet
+- **Docs policy**: README (EN/JA), ARCHITECTURE, and this log are updated alongside development, not after
+
+---
+
+## Phase 0: Design (2026-07-08)
+
+### 0.1 Brainstorming & decisions (2026-07-08)
+- Scoped via superpowers brainstorming session. Decisions, in order:
+  - Track **availability + price** (not just stock).
+  - **Web dashboard** as the main interface (portfolio visibility).
+  - **Auto checks + Discord alerts** (restock, price drop/rise, broken-check warning).
+  - **Generic any-URL extraction** — no per-site adapters; layered strategies
+    (JSON-LD → meta → microdata → heuristics), AI fallback planned as a later strategy.
+  - **Deployed at $0** — chose Cloudflare Workers + Cron Triggers + D1 over
+    (a) Vercel/Supabase (Hobby cron is once-a-day — dealbreaker) and
+    (b) GitHub Actions engine (free Playwright, but unreliable cron timing and clunky
+    add-product flow).
+  - **TypeScript** end to end; Hono + React/Vite.
+- Spec written and approved: `docs/superpowers/specs/2026-07-08-stock-checker-design.md`.
+
+### 0.2 Project scaffold & docs (2026-07-08)
+- Git repo initialized (`main`); companion docs created at the root: `README.md`,
+  `README.ja.md` (lockstep twins), `ARCHITECTURE.md`, `DEVELOPMENT_LOG.md`.
+- Standing instruction from the user: keep these docs updated as development proceeds.
+
+---
+
+## Frozen facts (keep consistent everywhere)
+
+- Project name: **Stock Checker**.
+- Check cadence: **every 30 minutes** (cron in `wrangler.toml`).
+- Prices stored as **integer minor units** + separate ISO 4217 currency column.
+- `null` means **unknown, never guessed** — across DB, API, and UI.
+- Monthly hosting cost target: **$0** (AI costs, when enabled later, are the only exception).

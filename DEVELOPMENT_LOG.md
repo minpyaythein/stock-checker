@@ -10,7 +10,7 @@ A specific, dated record of what was built and decided. Read this when picking u
 - **What it is**: generic product stock & price watcher — any URL, scheduled checks, dashboard + Discord alerts
 - **Stack**: TypeScript, Hono on Cloudflare Workers, D1 (SQLite), React + Vite, Vitest
 - **Hosting**: Cloudflare Workers free tier (planned; not yet deployed)
-- **Repo**: no remote yet
+- **Repo**: https://github.com/minpyaythein/stock-checker (public)
 - **Docs policy**: README (EN/JA), ARCHITECTURE, and this log are updated alongside development, not after
 
 ---

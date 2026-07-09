@@ -45,6 +45,12 @@ A specific, dated record of what was built and decided. Read this when picking u
 - `migrations/0001_init.sql`: `products` + append-only `snapshots`; ISO-8601 UTC defaults via `strftime`.
 - `src/db.ts` is the only file that touches D1; alert-relevant queries: `getLatestOkSnapshot`, `countConsecutiveFailures` (capped at 4 — the rules only need "exactly 3").
 
+### 1.2 Extraction engine (2026-07-09)
+- Four pure strategies (json-ld, meta, microdata, heuristics) merged by `extract()` in pipeline order; price+currency merge as a unit; `methods` records contributors per snapshot.
+- Heuristics check out-of-stock keywords BEFORE in-stock ones (sold-out pages still contain "add to cart" markup).
+- `parsePrice` refuses free text without a currency marker — a model number must never become a price.
+- Fixtures are synthetic pages in `tests/fixtures/`, loaded with Vite `?raw` imports (workerd has no fs).
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

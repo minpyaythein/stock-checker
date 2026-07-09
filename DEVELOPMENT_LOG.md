@@ -52,6 +52,11 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Fixtures are synthetic pages in `tests/fixtures/`, loaded as miniflare Text modules via plain `.html` imports (workerd has no fs).
 - **Gotcha**: vitest-pool-workers can't load Vite `?raw` imports (appends its own `?mf_vitest_force=Text` suffix); fixtures load via miniflare `modulesRules` Text modules + plain `.html` imports instead.
 
+### 1.3 Checker + cron (2026-07-09)
+- `checkProduct`: fetch → extract → snapshot → `decideAlerts(prevOk, inserted, consecutiveFailures)` → Discord. Baseline read BEFORE insert; comparisons use the latest *ok* snapshot so transient errors can't swallow alerts (spec refinement).
+- `runAllChecks` loops sequentially (the polite stagger) and try/catches per product.
+- Cron wired via `scheduled` handler + `ctx.waitUntil`; schedule lives in wrangler.toml (`*/30 * * * *`).
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

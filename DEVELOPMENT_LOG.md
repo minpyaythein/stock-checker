@@ -69,6 +69,10 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Hash routing (`#/`, `#/add`, `#/product/<id>`) — no router dependency. Zero-dependency SVG sparkline.
 - Gotcha: fresh clones must `npm run build:web` before `npm test` once assets are configured.
 
+### 2.2 Add-product + detail views (2026-07-09)
+- Add form gates Save behind a test-check preview (uses `/api/test-check`, zero DB writes).
+- Detail: zero-dependency SVG price chart + stock strip (green/red/gray per check), last-20 check log with extraction methods, admin actions (check now / pause / delete).
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

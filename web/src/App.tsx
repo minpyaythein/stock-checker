@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { apiClient, isLoggedIn, setAdminPassword } from './api';
 import { ProductList } from './components/ProductList';
 import { AddProduct } from './components/AddProduct';
+import { ProductDetail } from './components/ProductDetail';
 
 function useHashRoute(): string {
   const [hash, setHash] = useState(window.location.hash || '#/');
@@ -50,7 +51,10 @@ export default function App() {
 
   let view = <ProductList />;
   if (route === '#/add') view = <AddProduct />;
-  else if (route.startsWith('#/product/')) view = <p className="muted">Detail view arrives soon.</p>;
+  else if (route.startsWith('#/product/')) {
+    const id = Number(route.slice('#/product/'.length));
+    view = Number.isFinite(id) ? <ProductDetail id={id} loggedIn={loggedIn} /> : <ProductList />;
+  }
 
   return (
     <div className="container">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountToMinor, formatPrice, minorUnitDigits, parsePrice } from '../src/money';
+import { amountToMinor, formatPrice, minorUnitDigits, normalizeCurrency, parsePrice } from '../src/money';
 
 describe('minorUnitDigits', () => {
   it('is 0 for JPY/KRW and 2 otherwise', () => {
@@ -46,6 +46,18 @@ describe('parsePrice (free text)', () => {
   });
 });
 
+describe('normalizeCurrency', () => {
+  it('uppercases valid 3-letter codes', () => {
+    expect(normalizeCurrency('usd')).toBe('USD');
+    expect(normalizeCurrency(' JPY ')).toBe('JPY');
+  });
+  it('returns undefined for invalid codes', () => {
+    expect(normalizeCurrency('US$')).toBeUndefined();
+    expect(normalizeCurrency('')).toBeUndefined();
+    expect(normalizeCurrency(undefined)).toBeUndefined();
+  });
+});
+
 describe('formatPrice', () => {
   it('formats known currencies', () => {
     expect(formatPrice(5999, 'USD')).toBe('$59.99');
@@ -53,5 +65,9 @@ describe('formatPrice', () => {
   });
   it('falls back to a bare number for unknown currency', () => {
     expect(formatPrice(1299, null)).toBe('12.99');
+  });
+  it('does not throw for invalid currency codes and contains the amount', () => {
+    const result = formatPrice(1000, 'US$');
+    expect(result).toContain('10');
   });
 });

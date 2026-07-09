@@ -1,5 +1,5 @@
 import type { HTMLElement } from 'node-html-parser';
-import { amountToMinor } from '../money';
+import { amountToMinor, normalizeCurrency } from '../money';
 import type { PartialExtraction } from '../types';
 import { mapAvailability } from './availability';
 
@@ -14,7 +14,7 @@ export function extractMicrodata(root: HTMLElement): PartialExtraction {
     if (!value) continue;
     if (prop === 'name' && result.title === undefined) result.title = value;
     if (prop === 'price' && rawPrice === undefined) rawPrice = value;
-    if (prop === 'priceCurrency' && currency === undefined) currency = value.toUpperCase();
+    if (prop === 'priceCurrency' && currency === undefined) currency = normalizeCurrency(value);
     if (prop === 'availability' && result.inStock === undefined) {
       const mapped = mapAvailability(value);
       if (mapped !== undefined) result.inStock = mapped;

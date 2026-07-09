@@ -1,5 +1,12 @@
 const ZERO_DECIMAL = new Set(['JPY', 'KRW']);
 
+/** Accept only plausible ISO 4217 codes; anything else is unknown. */
+export function normalizeCurrency(value: string | undefined | null): string | undefined {
+  if (!value) return undefined;
+  const v = value.trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(v) ? v : undefined;
+}
+
 const SYMBOL_CURRENCIES: [RegExp, string][] = [
   [/[¥￥]|円/, 'JPY'],
   [/€/, 'EUR'],
@@ -37,5 +44,9 @@ export function parsePrice(text: string): { price: number; currency: string } | 
 export function formatPrice(minor: number, currency: string | null): string {
   if (!currency) return (minor / 100).toString();
   const digits = minorUnitDigits(currency);
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / 10 ** digits);
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / 10 ** digits);
+  } catch {
+    return `${minor / 10 ** digits} ${currency}`;
+  }
 }

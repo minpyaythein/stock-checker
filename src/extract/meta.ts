@@ -1,5 +1,5 @@
 import type { HTMLElement } from 'node-html-parser';
-import { amountToMinor } from '../money';
+import { amountToMinor, normalizeCurrency } from '../money';
 import type { PartialExtraction } from '../types';
 import { mapAvailability } from './availability';
 
@@ -23,7 +23,7 @@ export function extractMeta(root: HTMLElement): PartialExtraction {
   const result: PartialExtraction = {};
   const title = metaContent(root, TITLE_KEYS);
   if (title) result.title = title;
-  const currency = metaContent(root, CURRENCY_KEYS)?.toUpperCase();
+  const currency = normalizeCurrency(metaContent(root, CURRENCY_KEYS));
   const amount = metaContent(root, PRICE_KEYS);
   if (amount) {
     const parsed = amountToMinor(amount, currency);

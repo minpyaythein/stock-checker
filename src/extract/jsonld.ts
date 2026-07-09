@@ -1,5 +1,5 @@
 import type { HTMLElement } from 'node-html-parser';
-import { amountToMinor } from '../money';
+import { amountToMinor, normalizeCurrency } from '../money';
 import type { PartialExtraction } from '../types';
 import { mapAvailability } from './availability';
 
@@ -51,7 +51,7 @@ function productToResult(node: JsonObject): PartialExtraction {
   if (typeof node.name === 'string' && node.name.trim()) result.title = node.name.trim();
   const offer = firstOffer(node.offers);
   if (offer) {
-    const currency = typeof offer.priceCurrency === 'string' ? offer.priceCurrency.toUpperCase() : undefined;
+    const currency = normalizeCurrency(typeof offer.priceCurrency === 'string' ? offer.priceCurrency : undefined);
     const raw = offer.price ?? offer.lowPrice;
     if (typeof raw === 'string' || typeof raw === 'number') {
       const parsed = amountToMinor(raw, currency);

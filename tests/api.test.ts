@@ -75,6 +75,16 @@ describe('snapshots endpoint', () => {
     const rows = await res.json<Snapshot[]>();
     expect(rows.map((s) => s.price)).toEqual([200, 100]);
   });
+
+  it('clamps negative ?limit to 1', async () => {
+    const p = await insertProduct(env.DB, 'B', 'https://b.example');
+    await insertSnapshot(env.DB, { product_id: p.id, price: 100, currency: 'USD', in_stock: 1, status: 'ok', extraction_method: 'meta', error_message: null });
+    await insertSnapshot(env.DB, { product_id: p.id, price: 200, currency: 'USD', in_stock: 1, status: 'ok', extraction_method: 'meta', error_message: null });
+    const res = await app.request(`/api/products/${p.id}/snapshots?limit=-1`, {}, env);
+    expect(res.status).toBe(200);
+    const rows = await res.json<Snapshot[]>();
+    expect(rows).toHaveLength(1);
+  });
 });
 
 describe('test-check and check-now', () => {

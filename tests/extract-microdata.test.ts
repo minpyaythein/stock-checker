@@ -25,4 +25,14 @@ describe('extractMicrodata', () => {
     const root = parse('<div><p>hello</p></div>');
     expect(extractMicrodata(root)).toEqual({});
   });
+
+  it('stores price but drops currency when priceCurrency is not a valid ISO 4217 code', () => {
+    const root = parse(`<div>
+      <span itemprop="price" content="10.00">$10</span>
+      <span itemprop="priceCurrency">US$</span>
+    </div>`);
+    const result = extractMicrodata(root);
+    expect(result.price).toBeDefined();
+    expect(result.currency).toBeUndefined();
+  });
 });

@@ -71,7 +71,7 @@ api.patch('/products/:id', adminOnly, async (c) => {
 
 api.get('/products/:id/snapshots', async (c) => {
   const id = Number(c.req.param('id'));
-  const limit = Math.min(Number(c.req.query('limit') ?? 200) || 200, 1000);
+  const limit = Math.min(Math.max(Number(c.req.query('limit') ?? 200) || 200, 1), 1000);
   return c.json(await listSnapshots(c.env.DB, id, limit));
 });
 

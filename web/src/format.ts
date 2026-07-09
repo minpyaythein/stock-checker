@@ -4,7 +4,11 @@ export function formatPrice(minor: number | null, currency: string | null): stri
   if (minor === null) return '—';
   if (!currency) return (minor / 100).toString();
   const digits = ZERO_DECIMAL.has(currency.toUpperCase()) ? 0 : 2;
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / 10 ** digits);
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / 10 ** digits);
+  } catch {
+    return `${minor / 10 ** digits} ${currency}`;
+  }
 }
 
 export function formatDate(iso: string | null): string {

@@ -74,7 +74,7 @@ npm run deploy    # Cloudflare Workers へデプロイ
 
 ### 環境変数
 
-本番では Worker シークレット（`wrangler secret put <NAME>`）、ローカルでは `.dev.vars`
+本番では Worker シークレット（`wrangler secret put <NAME>`）、ローカルでは `.env`
 に設定します。
 
 | 変数 | 必須 | 備考 |
@@ -82,7 +82,7 @@ npm run deploy    # Cloudflare Workers へデプロイ
 | `ADMIN_PASSWORD` | はい | 書き込み操作（商品の追加・削除）用パスワード。サーバー専用。 |
 | `DISCORD_WEBHOOK_URL` | はい | 在庫・価格アラートを受け取る Webhook。サーバー専用。 |
 
-> `.dev.vars` は git 管理外 — 実際のシークレットは絶対にコミットしない。
+> `.env` は git 管理外 — 実際のシークレットは絶対にコミットしない。
 
 ---
 

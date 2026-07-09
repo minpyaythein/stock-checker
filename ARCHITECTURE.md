@@ -108,7 +108,7 @@ is no cache-invalidation problem because nothing is ever updated in place.
 
 - **`wrangler.toml`** — cron schedule (`*/30 * * * *`), D1 binding, static assets.
 - **Worker secrets** — `ADMIN_PASSWORD` (write-endpoint auth), `DISCORD_WEBHOOK_URL`.
-  Local dev uses `.dev.vars` (git-ignored).
+  Local dev uses `.env` (git-ignored; wrangler 4.x loads it natively).
 - **Future flag** — `AI_EXTRACT_ENABLED` + API key secret, unset in v1.
 
 ---

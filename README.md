@@ -75,7 +75,7 @@ Before the first run, create the local D1 database and set your secrets (see bel
 
 ### Environment variables
 
-Set as Worker secrets (`wrangler secret put <NAME>`) in production; use `.dev.vars`
+Set as Worker secrets (`wrangler secret put <NAME>`) in production; use `.env`
 locally.
 
 | Variable | Required | Notes |
@@ -83,7 +83,7 @@ locally.
 | `ADMIN_PASSWORD` | yes | Password for write operations (add/delete products). Server-only. |
 | `DISCORD_WEBHOOK_URL` | yes | Webhook that receives stock/price alerts. Server-only. |
 
-> `.dev.vars` is git-ignored — never commit real secrets.
+> `.env` is git-ignored — never commit real secrets.
 
 ---
 

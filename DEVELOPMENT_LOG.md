@@ -78,6 +78,7 @@ A specific, dated record of what was built and decided. Read this when picking u
 - `normalizeCurrency()` added in `src/money.ts` and applied in all three structured extraction strategies — page-provided currency must match ISO 4217 shape (`/^[A-Z]{3}$/`) or it's stored as unknown; both `formatPrice` implementations (worker + web) got try/catch fallbacks so a bad code can never crash the dashboard or drop a Discord alert via `Intl.NumberFormat` RangeError.
 - Snapshots API `?limit` now clamped to 1–1000 (negative values previously reached SQLite as unbounded `LIMIT -1`).
 - Deferred as post-deploy polish: test for `runAllChecks`' per-product catch, `price_rise` Discord formatting test, ProductDetail error-state keeping the view visible, React error boundary around routes.
+- Local secrets file renamed `.dev.vars` → `.env` (user preference; wrangler 4.x reads `.env` natively). `.gitignore` covers both.
 
 ---
 

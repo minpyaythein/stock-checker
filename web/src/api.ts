@@ -30,23 +30,53 @@ export interface TestCheckResult {
 }
 
 const STORAGE_KEY = 'stock-checker-admin';
-let adminPassword: string | null = localStorage.getItem(STORAGE_KEY);
 
-export function isLoggedIn(): boolean {
-  return adminPassword !== null;
+export interface Credentials {
+  username: string;
+  password: string;
 }
 
-export function setAdminPassword(pw: string | null): void {
-  adminPassword = pw;
-  if (pw === null) localStorage.removeItem(STORAGE_KEY);
-  else localStorage.setItem(STORAGE_KEY, pw);
+function loadCreds(): Credentials | null {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.username === 'string' && typeof parsed.password === 'string') {
+      return parsed;
+    }
+  } catch {
+    // Not JSON (e.g. an old password-only value) — treat as logged out.
+  }
+  return null;
+}
+
+let creds: Credentials | null = loadCreds();
+
+export function isLoggedIn(): boolean {
+  return creds !== null;
+}
+
+export function setCredentials(next: Credentials | null): void {
+  creds = next;
+  if (next === null) localStorage.removeItem(STORAGE_KEY);
+  else localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+}
+
+function authHeader(c: Credentials): string {
+  return `Basic ${btoa(`${c.username}:${c.password}`)}`;
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (adminPassword) headers.set('Authorization', `Bearer ${adminPassword}`);
+  if (creds) headers.set('Authorization', authHeader(creds));
   if (init.body) headers.set('Content-Type', 'application/json');
   const res = await fetch(path, { ...init, headers });
+  if (res.status === 401 && creds) {
+    // Stored credentials no longer work (e.g. rotated on the server).
+    // Drop them and reload so the app falls back to the login screen.
+    setCredentials(null);
+    window.location.reload();
+  }
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(body.error ?? `HTTP ${res.status}`);
@@ -55,11 +85,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const apiClient = {
-  async login(password: string): Promise<boolean> {
+  async login(username: string, password: string): Promise<boolean> {
     const res = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ username, password }),
     });
     return res.ok;
   },

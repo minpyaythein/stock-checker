@@ -4,7 +4,7 @@ import { app } from '../src/app';
 import { insertProduct, insertSnapshot } from '../src/db';
 import type { Product, Snapshot } from '../src/types';
 
-const AUTH = { Authorization: 'Bearer test-password' };
+const AUTH = { Authorization: `Basic ${btoa('test-user:test-password')}` };
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 function post(path: string, body: unknown, auth = true) {
@@ -15,6 +15,10 @@ function post(path: string, body: unknown, auth = true) {
   );
 }
 
+function get(path: string, auth = true) {
+  return app.request(path, auth ? { headers: AUTH } : {}, env);
+}
+
 beforeAll(() => {
   fetchMock.activate();
   fetchMock.disableNetConnect();
@@ -22,15 +26,32 @@ beforeAll(() => {
 afterEach(() => fetchMock.assertNoPendingInterceptors());
 
 describe('auth', () => {
-  it('login accepts the right password and rejects the wrong one', async () => {
-    expect((await post('/api/login', { password: 'test-password' }, false)).status).toBe(200);
-    expect((await post('/api/login', { password: 'nope' }, false)).status).toBe(401);
+  it('login accepts the right username + password and rejects wrong ones', async () => {
+    expect((await post('/api/login', { username: 'test-user', password: 'test-password' }, false)).status).toBe(200);
+    expect((await post('/api/login', { username: 'test-user', password: 'nope' }, false)).status).toBe(401);
+    expect((await post('/api/login', { username: 'wrong', password: 'test-password' }, false)).status).toBe(401);
+    expect((await post('/api/login', { password: 'test-password' }, false)).status).toBe(401);
   });
 
-  it('write endpoints require the bearer token', async () => {
+  it('write endpoints require valid credentials', async () => {
     expect((await post('/api/products', { name: 'X', url: 'https://a.example' }, false)).status).toBe(401);
     const res = await app.request('/api/products/1', { method: 'DELETE' }, env);
     expect(res.status).toBe(401);
+  });
+
+  it('rejects a valid username with the wrong password on protected routes', async () => {
+    const bad = { Authorization: `Basic ${btoa('test-user:wrong')}` };
+    const res = await app.request('/api/products', { headers: bad }, env);
+    expect(res.status).toBe(401);
+  });
+
+  it('read endpoints require credentials too (whole app is private)', async () => {
+    expect((await get('/api/products', false)).status).toBe(401);
+    expect((await get('/api/products/1/snapshots', false)).status).toBe(401);
+  });
+
+  it('health stays public for uptime checks', async () => {
+    expect((await get('/api/health', false)).status).toBe(200);
   });
 });
 
@@ -41,7 +62,7 @@ describe('products CRUD', () => {
     const product = await created.json<Product>();
     expect(product.name).toBe('PS5');
 
-    const list = await app.request('/api/products', {}, env);
+    const list = await get('/api/products');
     expect(list.status).toBe(200);
     expect((await list.json<Product[]>()).some((p) => p.id === product.id)).toBe(true);
 
@@ -70,7 +91,7 @@ describe('snapshots endpoint', () => {
     const p = await insertProduct(env.DB, 'A', 'https://a.example');
     await insertSnapshot(env.DB, { product_id: p.id, price: 100, currency: 'USD', in_stock: 1, status: 'ok', extraction_method: 'meta', error_message: null });
     await insertSnapshot(env.DB, { product_id: p.id, price: 200, currency: 'USD', in_stock: 1, status: 'ok', extraction_method: 'meta', error_message: null });
-    const res = await app.request(`/api/products/${p.id}/snapshots?limit=5`, {}, env);
+    const res = await get(`/api/products/${p.id}/snapshots?limit=5`);
     expect(res.status).toBe(200);
     const rows = await res.json<Snapshot[]>();
     expect(rows.map((s) => s.price)).toEqual([200, 100]);
@@ -80,7 +101,7 @@ describe('snapshots endpoint', () => {
     const p = await insertProduct(env.DB, 'B', 'https://b.example');
     await insertSnapshot(env.DB, { product_id: p.id, price: 100, currency: 'USD', in_stock: 1, status: 'ok', extraction_method: 'meta', error_message: null });
     await insertSnapshot(env.DB, { product_id: p.id, price: 200, currency: 'USD', in_stock: 1, status: 'ok', extraction_method: 'meta', error_message: null });
-    const res = await app.request(`/api/products/${p.id}/snapshots?limit=-1`, {}, env);
+    const res = await get(`/api/products/${p.id}/snapshots?limit=-1`);
     expect(res.status).toBe(200);
     const rows = await res.json<Snapshot[]>();
     expect(rows).toHaveLength(1);

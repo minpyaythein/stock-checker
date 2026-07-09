@@ -18,3 +18,10 @@ input { padding: 0.45rem; font-size: 1rem; }
 pre.preview { background: #8881; padding: 0.75rem; overflow-x: auto; }
 .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .sparkline { color: #2563eb; }
+button.ghost { background: none; border: 1px solid #8886; border-radius: 6px; padding: 0.35rem 0.7rem; color: inherit; }
+.login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.login-card { display: grid; gap: 0.75rem; width: 100%; max-width: 320px; padding: 1.75rem; border: 1px solid #8884; border-radius: 12px; }
+.login-card h1 { margin: 0; font-size: 1.4rem; text-align: center; }
+.login-card p { margin: 0; }
+.login-card input { width: 100%; box-sizing: border-box; }
+.login-card button { padding: 0.5rem; font-size: 1rem; }

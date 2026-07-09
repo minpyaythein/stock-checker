@@ -42,6 +42,8 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
   when a page stops being readable.
 - **Test before you save** — the add-product form previews exactly what the extractor
   found on a URL before you commit to watching it.
+- **Private by default** — the whole dashboard sits behind a login; only someone with
+  the admin username + password can view watched products, add them, or run a check.
 - **$0 hosting** — Cloudflare Workers free tier: real 30-minute cron included.
 
 ---
@@ -62,7 +64,19 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
 
 ## Getting started
 
-**Prerequisites:** Node.js 20+, npm, a Cloudflare account (free), Wrangler CLI.
+**Prerequisites:** Node.js 20+, npm. A Cloudflare account is only needed to deploy — you can run everything locally without one.
+
+**Quick start (local):**
+
+```bash
+./local_setup.sh   # installs deps, sets up a local .env + D1, starts the dev server
+```
+
+The script is idempotent (safe to re-run). It boots the API + dashboard at
+http://localhost:8787 against a local SQLite database — nothing touches
+Cloudflare. Log in with the `ADMIN_PASSWORD` from `.env` to add products.
+
+**Manual commands:**
 
 ```bash
 npm install
@@ -71,7 +85,12 @@ npm test          # run the test suite
 npm run deploy    # deploy to Cloudflare Workers
 ```
 
-Before the first run, create the local D1 database and set your secrets (see below).
+Running the commands by hand? Apply the local D1 migrations first
+(`wrangler d1 migrations apply stock-checker --local`) and set your secrets (see below).
+
+> **Note:** cron doesn't auto-fire under `wrangler dev`. Use a product's "check now"
+> button, or trigger the scheduled handler manually:
+> `curl "http://localhost:8787/__scheduled?cron=*/30+*+*+*+*"`.
 
 ### Environment variables
 
@@ -80,7 +99,8 @@ locally.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `ADMIN_PASSWORD` | yes | Password for write operations (add/delete products). Server-only. |
+| `ADMIN_USERNAME` | yes | Login username. Paired with `ADMIN_PASSWORD` to gate the **whole app**. Server-only. |
+| `ADMIN_PASSWORD` | yes | Login password — with the username, gates the **whole app** (viewing products, adding, checking). Server-only. |
 | `DISCORD_WEBHOOK_URL` | yes | Webhook that receives stock/price alerts. Server-only. |
 
 > `.env` is git-ignored — never commit real secrets.

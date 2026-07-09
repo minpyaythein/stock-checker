@@ -107,7 +107,8 @@ is no cache-invalidation problem because nothing is ever updated in place.
 ## 6. Configuration
 
 - **`wrangler.toml`** — cron schedule (`*/30 * * * *`), D1 binding, static assets.
-- **Worker secrets** — `ADMIN_PASSWORD` (write-endpoint auth), `DISCORD_WEBHOOK_URL`.
+- **Worker secrets** — `ADMIN_USERNAME` + `ADMIN_PASSWORD` (together gate the whole app
+  — login + all `/api/*`), `DISCORD_WEBHOOK_URL`.
   Local dev uses `.env` (git-ignored; wrangler 4.x loads it natively).
 - **Future flag** — `AI_EXTRACT_ENABLED` + API key secret, unset in v1.
 
@@ -131,8 +132,12 @@ is no cache-invalidation problem because nothing is ever updated in place.
 1. **No headless browser** — JS-only pages can't be read in v1. Fine because most
    shops embed structured data server-side; upgrade path is the flag-gated AI extractor
    (or Cloudflare Browser Rendering if it ever fits the budget).
-2. **Single admin password, no user accounts** — it's a single-operator tool; the read
-   side is deliberately public as a demo. At scale: real auth (e.g. Cloudflare Access).
+2. **Single admin account, no user database** — it's a single-operator tool. The whole
+   app sits behind one username + password (sent as HTTP Basic auth): reads are gated
+   too, so only the authenticated operator sees the watched products. A blanket
+   `adminOnly` middleware validates both credentials on every `/api/*` route except
+   `/login` (and the public `/health` for uptime checks). At scale: real auth
+   (e.g. Cloudflare Access).
 3. **No retry queue** — a failed check just waits for the next tick. Acceptable because
    a 30-minute retry cadence is the product's own heartbeat; a queue would add
    complexity with no user-visible benefit.

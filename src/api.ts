@@ -35,16 +35,25 @@ async function jsonBody(req: Request): Promise<Record<string, unknown>> {
 }
 
 api.post('/login', async (c) => {
-  const { password } = await jsonBody(c.req.raw);
-  if (typeof password !== 'string' || password !== c.env.ADMIN_PASSWORD) {
+  const { username, password } = await jsonBody(c.req.raw);
+  if (
+    typeof username !== 'string' ||
+    username !== c.env.ADMIN_USERNAME ||
+    typeof password !== 'string' ||
+    password !== c.env.ADMIN_PASSWORD
+  ) {
     return c.json({ error: 'unauthorized' }, 401);
   }
   return c.json({ ok: true });
 });
 
+// Everything below /login requires the admin password. Reads are gated too:
+// the whole app is private, so only an authenticated operator sees products.
+api.use('*', adminOnly);
+
 api.get('/products', async (c) => c.json(await listProductsWithLatest(c.env.DB)));
 
-api.post('/products', adminOnly, async (c) => {
+api.post('/products', async (c) => {
   const body = await jsonBody(c.req.raw);
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   if (!name || !isHttpUrl(body.url)) {
@@ -53,14 +62,14 @@ api.post('/products', adminOnly, async (c) => {
   return c.json(await insertProduct(c.env.DB, name, body.url), 201);
 });
 
-api.delete('/products/:id', adminOnly, async (c) => {
+api.delete('/products/:id', async (c) => {
   const id = Number(c.req.param('id'));
   if (!(await getProduct(c.env.DB, id))) return c.json({ error: 'not found' }, 404);
   await deleteProduct(c.env.DB, id);
   return c.json({ ok: true });
 });
 
-api.patch('/products/:id', adminOnly, async (c) => {
+api.patch('/products/:id', async (c) => {
   const id = Number(c.req.param('id'));
   if (!(await getProduct(c.env.DB, id))) return c.json({ error: 'not found' }, 404);
   const body = await jsonBody(c.req.raw);
@@ -75,14 +84,14 @@ api.get('/products/:id/snapshots', async (c) => {
   return c.json(await listSnapshots(c.env.DB, id, limit));
 });
 
-api.post('/products/:id/check', adminOnly, async (c) => {
+api.post('/products/:id/check', async (c) => {
   const id = Number(c.req.param('id'));
   const product = await getProduct(c.env.DB, id);
   if (!product) return c.json({ error: 'not found' }, 404);
   return c.json(await checkProduct(c.env, product));
 });
 
-api.post('/test-check', adminOnly, async (c) => {
+api.post('/test-check', async (c) => {
   const body = await jsonBody(c.req.raw);
   if (!isHttpUrl(body.url)) return c.json({ error: 'a valid http(s) url is required' }, 400);
   const fetched = await fetchPage(body.url);

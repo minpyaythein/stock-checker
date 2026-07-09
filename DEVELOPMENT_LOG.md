@@ -80,6 +80,28 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Deferred as post-deploy polish: test for `runAllChecks`' per-product catch, `price_rise` Discord formatting test, ProductDetail error-state keeping the view visible, React error boundary around routes.
 - Local secrets file renamed `.dev.vars` → `.env` (user preference; wrangler 4.x reads `.env` natively). `.gitignore` covers both.
 
+### 2.4 Whole-app login gate + username auth (2026-07-09)
+- **Design change**: the read side is no longer public. Original design left GET
+  endpoints open as a portfolio demo; the app is now fully private — only an
+  authenticated operator can view watched products, add them, or run a check.
+- Backend: a single `api.use('*', adminOnly)` after `/login` gates every `/api/*`
+  route; inline per-route `adminOnly` removed as redundant. `/api/health` stays public
+  (registered in `app.ts` outside the router) for uptime checks.
+- **Auth is username + password** (not password-only). Credentials travel as HTTP
+  Basic auth (`Basic base64(username:password)`); `adminOnly` decodes and checks both
+  against `ADMIN_USERNAME` / `ADMIN_PASSWORD`. `/login` validates both too. New secret
+  `ADMIN_USERNAME` added to `Env` and the vitest bindings (`test-user`).
+- Frontend: replaced the inline header login bar with a full-page `Login` component
+  (username + password fields). When logged out, only the login screen renders.
+  Credentials are stored in localStorage as JSON under `stock-checker-admin`;
+  `web/src/api.ts` sends them as Basic auth and clears them + reloads on any 401,
+  bouncing back to login if they were rotated.
+- Tests: login rejects wrong username, wrong password, and missing username; protected
+  reads/writes 401 without valid credentials; valid-user/wrong-password is rejected;
+  health stays 200 (83 tests green).
+- Docs updated: ARCHITECTURE trade-off #2 + secrets list, README (EN/JA) feature line
+  and env-var table, and `local_setup.sh` seeds `ADMIN_USERNAME=admin` in fresh `.env`.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

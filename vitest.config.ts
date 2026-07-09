@@ -14,6 +14,7 @@ export default defineWorkersConfig(async () => {
             modulesRules: [{ type: 'Text' as const, include: ['**/*.html'] }],
             bindings: {
               TEST_MIGRATIONS: migrations,
+              ADMIN_USERNAME: 'test-user',
               ADMIN_PASSWORD: 'test-password',
               DISCORD_WEBHOOK_URL: 'https://discord.test/api/webhooks/1/test',
             },

@@ -38,6 +38,15 @@ A specific, dated record of what was built and decided. Read this when picking u
 
 ---
 
+## Phase 1: Core engine (2026-07-08 → )
+
+### 1.1 Worker scaffold + D1 schema (2026-07-09)
+- Scaffolded Hono worker with @cloudflare/vitest-pool-workers test harness (migrations auto-applied per test run).
+- `migrations/0001_init.sql`: `products` + append-only `snapshots`; ISO-8601 UTC defaults via `strftime`.
+- `src/db.ts` is the only file that touches D1; alert-relevant queries: `getLatestOkSnapshot`, `countConsecutiveFailures` (capped at 4 — the rules only need "exactly 3").
+
+---
+
 ## Frozen facts (keep consistent everywhere)
 
 - Project name: **Stock Checker**.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiClient, isLoggedIn, setAdminPassword } from './api';
 import { ProductList } from './components/ProductList';
+import { AddProduct } from './components/AddProduct';
 
 function useHashRoute(): string {
   const [hash, setHash] = useState(window.location.hash || '#/');
@@ -48,7 +49,7 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(isLoggedIn());
 
   let view = <ProductList />;
-  if (route === '#/add') view = <p className="muted">Add form arrives in the next task.</p>;
+  if (route === '#/add') view = <AddProduct />;
   else if (route.startsWith('#/product/')) view = <p className="muted">Detail view arrives soon.</p>;
 
   return (

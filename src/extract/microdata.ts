@@ -24,7 +24,7 @@ export function extractMicrodata(root: HTMLElement): PartialExtraction {
     const parsed = amountToMinor(rawPrice, currency);
     if (parsed) {
       result.price = parsed.price;
-      if (currency) result.currency = currency;
+      result.currency = parsed.currency ?? currency;
     }
   }
   return result;

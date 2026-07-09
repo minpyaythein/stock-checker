@@ -57,6 +57,11 @@ A specific, dated record of what was built and decided. Read this when picking u
 - `runAllChecks` loops sequentially (the polite stagger) and try/catches per product.
 - Cron wired via `scheduled` handler + `ctx.waitUntil`; schedule lives in wrangler.toml (`*/30 * * * *`).
 
+### 1.4 REST API + admin auth (2026-07-09)
+- Read endpoints public (portfolio demo); writes behind `Authorization: Bearer <ADMIN_PASSWORD>` middleware. `/api/login` just validates the password for the UI.
+- `/api/test-check` fetches + extracts with zero DB writes — powers the add-form preview.
+- Local secrets in `.dev.vars` (git-ignored).
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

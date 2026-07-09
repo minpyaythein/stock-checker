@@ -18,6 +18,22 @@ export default defineWorkersConfig(async () => {
           },
         },
       },
+      workspace: [
+        {
+          extends: 'vitest.config.ts',
+          test: {
+            name: 'workers',
+            include: ['tests/**/*.test.ts', '!tests/extract-jsonld.test.ts'],
+          },
+        },
+        {
+          test: {
+            name: 'node',
+            include: ['tests/extract-jsonld.test.ts'],
+            environment: 'node',
+          },
+        },
+      ],
     },
   };
 });

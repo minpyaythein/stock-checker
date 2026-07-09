@@ -8,3 +8,8 @@ declare module 'cloudflare:test' {
     TEST_MIGRATIONS: D1Migration[];
   }
 }
+
+declare module '*.html' {
+  const content: string;
+  export default content;
+}

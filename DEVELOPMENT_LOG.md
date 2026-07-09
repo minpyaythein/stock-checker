@@ -49,7 +49,8 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Four pure strategies (json-ld, meta, microdata, heuristics) merged by `extract()` in pipeline order; price+currency merge as a unit; `methods` records contributors per snapshot.
 - Heuristics check out-of-stock keywords BEFORE in-stock ones (sold-out pages still contain "add to cart" markup).
 - `parsePrice` refuses free text without a currency marker — a model number must never become a price.
-- Fixtures are synthetic pages in `tests/fixtures/`, loaded with Vite `?raw` imports (workerd has no fs).
+- Fixtures are synthetic pages in `tests/fixtures/`, loaded as miniflare Text modules via plain `.html` imports (workerd has no fs).
+- **Gotcha**: vitest-pool-workers can't load Vite `?raw` imports (appends its own `?mf_vitest_force=Text` suffix); fixtures load via miniflare `modulesRules` Text modules + plain `.html` imports instead.
 
 ---
 

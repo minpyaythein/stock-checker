@@ -11,6 +11,7 @@ export default defineWorkersConfig(async () => {
           singleWorker: true,
           wrangler: { configPath: './wrangler.toml' },
           miniflare: {
+            modulesRules: [{ type: 'Text' as const, include: ['**/*.html'] }],
             bindings: {
               TEST_MIGRATIONS: migrations,
               ADMIN_PASSWORD: 'test-password',

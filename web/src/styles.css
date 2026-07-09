@@ -1,0 +1,20 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+.container { max-width: 900px; margin: 0 auto; padding: 1rem; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+header.top h1 { font-size: 1.3rem; }
+header.top h1 a { color: inherit; text-decoration: none; }
+nav a, button { cursor: pointer; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #8884; }
+.badge { border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.85rem; white-space: nowrap; }
+.badge.in { background: #16a34a22; color: #16a34a; }
+.badge.out { background: #dc262622; color: #dc2626; }
+.badge.unknown { background: #6b728022; color: #6b7280; }
+.error-text { color: #dc2626; }
+.muted { color: #6b7280; font-size: 0.9rem; }
+form.stack { display: grid; gap: 0.75rem; max-width: 480px; }
+input { padding: 0.45rem; font-size: 1rem; }
+pre.preview { background: #8881; padding: 0.75rem; overflow-x: auto; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.sparkline { color: #2563eb; }

@@ -62,6 +62,13 @@ A specific, dated record of what was built and decided. Read this when picking u
 - `/api/test-check` fetches + extracts with zero DB writes — powers the add-form preview.
 - Local secrets in `.dev.vars` (git-ignored).
 
+## Phase 2: Dashboard (2026-07-08 → )
+
+### 2.1 React scaffold + product list (2026-07-09)
+- Vite/React app in `web/` (own package.json); built `web/dist` served by the Worker via `[assets]` with `run_worker_first = ["/api/*"]` and SPA fallback.
+- Hash routing (`#/`, `#/add`, `#/product/<id>`) — no router dependency. Zero-dependency SVG sparkline.
+- Gotcha: fresh clones must `npm run build:web` before `npm test` once assets are configured.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

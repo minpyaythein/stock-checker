@@ -4,6 +4,7 @@ export default defineWorkersConfig(async () => {
   const migrations = await readD1Migrations('./migrations');
   return {
     test: {
+      deps: { optimizer: { ssr: { enabled: true, include: ['node-html-parser'] } } },
       setupFiles: ['./tests/apply-migrations.ts'],
       poolOptions: {
         workers: {
@@ -18,22 +19,6 @@ export default defineWorkersConfig(async () => {
           },
         },
       },
-      workspace: [
-        {
-          extends: 'vitest.config.ts',
-          test: {
-            name: 'workers',
-            include: ['tests/**/*.test.ts', '!tests/extract-jsonld.test.ts'],
-          },
-        },
-        {
-          test: {
-            name: 'node',
-            include: ['tests/extract-jsonld.test.ts'],
-            environment: 'node',
-          },
-        },
-      ],
     },
   };
 });

@@ -73,6 +73,12 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Add form gates Save behind a test-check preview (uses `/api/test-check`, zero DB writes).
 - Detail: zero-dependency SVG price chart + stock strip (green/red/gray per check), last-20 check log with extraction methods, admin actions (check now / pause / delete).
 
+### 2.3 Whole-branch review & hardening (2026-07-09)
+- Full-branch code review after all 16 build tasks: verdict "merge with fixes"; both fixes landed and re-approved (80 tests green).
+- `normalizeCurrency()` added in `src/money.ts` and applied in all three structured extraction strategies — page-provided currency must match ISO 4217 shape (`/^[A-Z]{3}$/`) or it's stored as unknown; both `formatPrice` implementations (worker + web) got try/catch fallbacks so a bad code can never crash the dashboard or drop a Discord alert via `Intl.NumberFormat` RangeError.
+- Snapshots API `?limit` now clamped to 1–1000 (negative values previously reached SQLite as unbounded `LIMIT -1`).
+- Deferred as post-deploy polish: test for `runAllChecks`' per-product catch, `price_rise` Discord formatting test, ProductDetail error-state keeping the view visible, React error boundary around routes.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

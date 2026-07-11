@@ -7,8 +7,8 @@ const STORAGE_KEY = 'stock-checker-lang';
 // All UI copy lives here, in both languages. Product names and other
 // user-entered data are never translated — they render as stored.
 const en = {
-  addProduct: 'add product',
-  logOut: 'log out',
+  addProduct: 'Add product',
+  logOut: 'Log out',
   loginLead: 'Log in to continue.',
   username: 'Username',
   password: 'Password',

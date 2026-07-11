@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { apiClient, type TestCheckResult } from '../api';
 import { useI18n } from '../i18n';
-import { formatPrice } from '../format';
+import { displayToMinor, formatPrice } from '../format';
 
 // Buttons stay enabled; clicking with a missing prerequisite shows one of
 // these instead of silently doing nothing.
-type Warning = 'nameRequired' | 'urlRequired' | 'testCheckRequired';
+type Warning = 'nameRequired' | 'urlRequired' | 'testCheckRequired' | 'targetInvalid';
 
 export function AddProduct() {
   const { locale, t } = useI18n();
@@ -13,6 +13,7 @@ export function AddProduct() {
   const [url, setUrl] = useState('');
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<TestCheckResult | null>(null);
+  const [target, setTarget] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<Warning | null>(null);
 
@@ -49,10 +50,21 @@ export function AddProduct() {
       setWarning('testCheckRequired');
       return;
     }
+    // Optional price target — only offered when the preview found a priced page.
+    let targetArg: { price: number; currency: string } | undefined;
+    const previewCurrency = preview.result?.currency;
+    if (target.trim() !== '' && previewCurrency) {
+      const minor = displayToMinor(target, previewCurrency);
+      if (minor === null) {
+        setWarning('targetInvalid');
+        return;
+      }
+      targetArg = { price: minor, currency: previewCurrency };
+    }
     setWarning(null);
     setError(null);
     try {
-      await apiClient.addProduct(name, url);
+      await apiClient.addProduct(name, url, targetArg);
       window.location.hash = '#/';
     } catch (e) {
       setError((e as Error).message);
@@ -77,9 +89,26 @@ export function AddProduct() {
         onChange={(e) => {
           setUrl(e.target.value);
           setPreview(null);
+          setTarget('');
           setWarning((w) => (w === 'urlRequired' ? null : w));
         }}
       />
+      {result && result.price !== undefined && result.currency && (
+        <label className="target-row">
+          {t('targetLabel')} ({result.currency})
+          <input
+            type="number"
+            min="0"
+            step="any"
+            value={target}
+            onChange={(e) => {
+              setTarget(e.target.value);
+              setWarning((w) => (w === 'targetInvalid' ? null : w));
+            }}
+          />
+          <span className="muted">{t('targetHint')}</span>
+        </label>
+      )}
       <div className="actions">
         <button onClick={runTestCheck} disabled={checking}>
           {checking ? t('checking') : t('testCheck')}

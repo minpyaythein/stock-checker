@@ -1,16 +1,46 @@
 import type { Alert } from './alerts';
 import { formatPrice } from './money';
-import type { Product } from './types';
+import type { Env, Product } from './types';
+
+/** Each alert kind has its own Discord channel (webhook); unset = kind disabled. */
+export function webhookFor(env: Env, type: Alert['type']): string | undefined {
+  switch (type) {
+    case 'in_stock':
+      return env.DISCORD_WEBHOOK_STOCK;
+    case 'price_drop':
+      return env.DISCORD_WEBHOOK_PRICE;
+    case 'check_broken':
+      return env.DISCORD_WEBHOOK_ERROR;
+  }
+}
+
+/**
+ * Route alerts to their per-kind channels (one POST per channel).
+ * Returns the alerts whose delivery was actually attempted, so the caller
+ * can stamp reminder clocks only for kinds that have a channel configured.
+ */
+export async function dispatchAlerts(env: Env, product: Product, alerts: Alert[]): Promise<Alert[]> {
+  const attempted: Alert[] = [];
+  const byChannel = new Map<string, Alert[]>();
+  for (const alert of alerts) {
+    const url = webhookFor(env, alert.type);
+    if (!url) continue;
+    byChannel.set(url, [...(byChannel.get(url) ?? []), alert]);
+    attempted.push(alert);
+  }
+  for (const [url, group] of byChannel) {
+    await sendDiscordAlerts(url, product, group);
+  }
+  return attempted;
+}
 
 export function formatAlertContent(product: Product, alerts: Alert[]): string {
   const lines = alerts.map((alert) => {
     switch (alert.type) {
-      case 'restock':
-        return `🎉 **${product.name}** is back in stock!`;
+      case 'in_stock':
+        return `🎉 **${product.name}** is in stock!`;
       case 'price_drop':
-        return `📉 **${product.name}** price drop: ${formatPrice(alert.from, alert.currency)} → ${formatPrice(alert.to, alert.currency)}`;
-      case 'price_rise':
-        return `📈 **${product.name}** price rise: ${formatPrice(alert.from, alert.currency)} → ${formatPrice(alert.to, alert.currency)}`;
+        return `📉 **${product.name}** is ${formatPrice(alert.price, alert.currency)} — at or below your target ${formatPrice(alert.target, alert.currency)}`;
       case 'check_broken':
         return `⚠️ **${product.name}** can't be checked anymore (${alert.error}). I'll keep retrying quietly.`;
     }

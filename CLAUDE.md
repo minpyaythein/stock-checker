@@ -4,10 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A self-hosted product watcher on Cloudflare Workers. A 30-minute cron fetches each active
-product's page, runs a generic HTML extractor (no per-site scrapers), appends an immutable
-snapshot to D1, and posts Discord alerts on stock/price transitions. Hono serves the API +
-a React/Vite dashboard from the same Worker.
+A self-hosted product watcher on Cloudflare Workers. A 15-minute cron — gated by a
+user-set schedule (interval / JST hours / weekdays, stored in D1 `settings`) — fetches
+each active product's page, runs a generic HTML extractor (no per-site scrapers), appends
+an immutable snapshot to D1, and pings Discord when an item is in stock or at/below the
+user's target price. Hono serves the API + a React/Vite dashboard from the same Worker.
 
 `ARCHITECTURE.md` is the "explain the design out loud" doc; `DEVELOPMENT_LOG.md` is the dated
 build record; `docs/superpowers/specs/` holds the approved design. Read `ARCHITECTURE.md`
@@ -25,7 +26,7 @@ npm run deploy     # build web then wrangler deploy
 npm run build:web  # build the React dashboard into web/dist (Worker serves this)
 
 npx vitest run tests/money.test.ts          # single test file
-npx vitest run -t "restock"                 # tests matching a name
+npx vitest run -t "in stock"                # tests matching a name
 ```
 
 `npm run dev`/`deploy` build the web bundle first — the Worker serves `web/dist` as static
@@ -33,7 +34,9 @@ assets, so a stale/missing bundle means the dashboard won't reflect frontend cha
 `web/` directory is its own npm package with its own `package-lock.json`.
 
 Cron does **not** auto-fire under `wrangler dev`. Trigger a check via a product's "check now"
-button, or: `curl "http://localhost:8787/__scheduled?cron=*/30+*+*+*+*"`.
+button, or: `curl "http://localhost:8787/__scheduled?cron=manual"` — any cron spec other
+than the production `*/15 * * * *` bypasses the schedule gate on purpose (src/index.ts),
+so manual triggers always run.
 
 After changing `migrations/`, apply locally: `wrangler d1 migrations apply stock-checker --local`.
 
@@ -55,10 +58,20 @@ travel as a unit (a currency without its price is discarded). This is the testab
 the intended seam for a future flag-gated AI fallback (append one more strategy). Tests feed
 fixture HTML from `tests/fixtures/`.
 
-**Alerting is pure too** (`src/alerts.ts`): `decideAlerts(previous, current, consecutiveFailures)`.
-Alerts fire only on transitions (restock false→true, price drop/rise) plus a one-time warning
-after 3 consecutive failures. In `src/checker.ts`, the comparison baseline (`getLatestOkSnapshot`)
-must be read **before** inserting the new snapshot — order matters.
+**Alerting is pure too** (`src/alerts.ts`): `decideAlerts(ctx)` takes the previous ok
+snapshot, the new one, a manual-check flag, the product's target price/currency, and the
+per-kind last-notified timestamps. Rules: in-stock pings on the out→in transition + at
+most one reminder per 24h while in stock (manual checks always ping when in stock);
+price pings only at/below the user-set target in the same currency (crossing + 24h
+reminder; rises are silent); broken-check warns once at exactly 3 consecutive failures.
+After a send, `checker.ts` stamps `stock_notified_at`/`price_notified_at` on the product.
+The comparison baseline (`getLatestOkSnapshot`) must be read **before** inserting the new
+snapshot — order matters.
+
+**The schedule gates cron ticks, it doesn't change the cron.** wrangler.toml fires every
+15 min; `src/schedule.ts` `shouldRunNow(schedule, now)` decides per tick (interval aligned
+to JST midnight, JST time window with past-midnight wrap, JST weekdays). The schedule is a
+JSON row in the D1 `settings` table (`GET/PUT /api/schedule`, edited at `#/settings`).
 
 **Checks run sequentially on purpose** (`runAllChecks` in `src/checker.ts`): one outbound request
 at a time is the polite-scraping stagger. Don't parallelize it.
@@ -83,6 +96,8 @@ See `src/money.ts`.
 ## Config & secrets
 
 `wrangler.toml` holds the cron schedule, D1 binding, and static-asset config. Secrets
-(`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `DISCORD_WEBHOOK_URL`) are Worker secrets in prod
-(`wrangler secret put`) and live in git-ignored `.env` locally (wrangler 4.x loads it natively).
-Test values are hardcoded in `vitest.config.ts`.
+(`ADMIN_USERNAME`, `ADMIN_PASSWORD`, and the per-channel `DISCORD_WEBHOOK_STOCK` /
+`DISCORD_WEBHOOK_PRICE` / `DISCORD_WEBHOOK_ERROR` — each optional, unset disables that
+alert kind) are Worker secrets in prod (`wrangler secret put`) and live in git-ignored
+`.env` locally (wrangler 4.x loads it natively). Test values are hardcoded in
+`vitest.config.ts`. Alert routing lives in `src/discord.ts` `webhookFor`/`dispatchAlerts`.

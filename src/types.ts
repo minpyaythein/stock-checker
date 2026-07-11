@@ -2,7 +2,10 @@ export interface Env {
   DB: D1Database;
   ADMIN_USERNAME: string;
   ADMIN_PASSWORD: string;
-  DISCORD_WEBHOOK_URL: string;
+  // One channel per alert kind; an unset webhook silently disables that kind.
+  DISCORD_WEBHOOK_STOCK?: string;
+  DISCORD_WEBHOOK_PRICE?: string;
+  DISCORD_WEBHOOK_ERROR?: string;
 }
 
 export type SnapshotStatus = 'ok' | 'no_data' | 'fetch_error';
@@ -13,6 +16,18 @@ export interface Product {
   url: string;
   active: number; // SQLite boolean: 0 | 1
   created_at: string; // ISO 8601 UTC
+  target_price: number | null; // integer minor units; null = price alerts off
+  target_currency: string | null; // ISO 4217; set iff target_price is set
+  stock_notified_at: string | null; // last in-stock alert (ISO 8601 UTC)
+  price_notified_at: string | null; // last price-drop alert (ISO 8601 UTC)
+}
+
+/** Global check schedule; times are JST (UTC+9, no DST). */
+export interface Schedule {
+  intervalMinutes: number; // multiple of 15
+  start: string; // "HH:MM" inclusive, JST
+  end: string; // "HH:MM" exclusive, JST; "24:00" = end of day
+  days: number[]; // JS Date#getDay values: 0 (Sun) – 6 (Sat)
 }
 
 export interface Snapshot {

@@ -8,9 +8,9 @@
 </div>
 
 A self-hosted product watcher: give it a product name and any product-page URL, and it
-tracks stock availability and price on a schedule, charts the history on a web
-dashboard, and sends Discord alerts on restocks and price changes. Runs entirely on
-Cloudflare's free tier.
+tracks stock availability and price on a schedule you control, charts the history on a
+web dashboard, and pings Discord when an item is in stock or at your target price. Runs
+entirely on Cloudflare's free tier.
 
 > **Status:** in development — design approved 2026-07-08, implementation in progress.
 > Sections below describe the intended usage and are updated as features land.
@@ -38,8 +38,13 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
   meta tags, microdata, and falls back to heuristics (English + Japanese stock keywords).
 - **Price & stock history** — every check is stored; the dashboard shows price charts
   and stock timelines per product.
-- **Discord alerts** — restock 🎉, price drop 📉, price rise 📈, and a one-time warning
-  when a page stops being readable.
+- **Discord alerts, tuned for buying** — 🎉 when an item comes (back) in stock, with at
+  most one reminder a day while it stays in stock; manual "Check now" always pings if
+  it's in stock. 📉 when the price is at or below *your* per-product target (no target =
+  no price pings; price rises are always silent). Plus a one-time ⚠️ when a page stops
+  being readable.
+- **Your check schedule** — pick the interval (15 min – 24 h), active hours (JST), and
+  days of the week from the dashboard's settings page.
 - **Test before you save** — the add-product form previews exactly what the extractor
   found on a URL before you commit to watching it.
 - **Private by default** — the whole dashboard sits behind a login; only someone with
@@ -47,7 +52,9 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
 - **Light/dark theme & English/Japanese UI** — pill toggles in the header (matching
   minpyaythein.dev); theme follows the OS until you pick, and both choices persist.
   Product names always render as entered — user data is never translated.
-- **$0 hosting** — Cloudflare Workers free tier: real 30-minute cron included.
+- **$0 hosting** — Cloudflare Workers free tier: real scheduled checks down to every
+  15 minutes. The watch list caps at 20 products to keep the free-tier check budget
+  honest — delete one to add another.
 
 ---
 
@@ -104,7 +111,9 @@ locally.
 |---|---|---|
 | `ADMIN_USERNAME` | yes | Login username. Paired with `ADMIN_PASSWORD` to gate the **whole app**. Server-only. |
 | `ADMIN_PASSWORD` | yes | Login password — with the username, gates the **whole app** (viewing products, adding, checking). Server-only. |
-| `DISCORD_WEBHOOK_URL` | yes | Webhook that receives stock/price alerts. Server-only. |
+| `DISCORD_WEBHOOK_STOCK` | no | Webhook for the in-stock channel 🎉. Unset = no in-stock pings. Server-only. |
+| `DISCORD_WEBHOOK_PRICE` | no | Webhook for the price-target channel 📉. Unset = no price pings. Server-only. |
+| `DISCORD_WEBHOOK_ERROR` | no | Webhook for the broken-check channel ⚠️. Unset = no error pings. Server-only. |
 
 > `.env` is git-ignored — never commit real secrets.
 
@@ -112,12 +121,14 @@ locally.
 
 ## How the watching works
 
-A product is just a name + URL. Every 30 minutes a cron job fetches each active
+A product is just a name + URL (plus an optional target price). On your schedule
+(default: every 30 minutes, all day, every day) a cron job fetches each active
 product's page and runs a generic extractor over the raw HTML (JSON-LD → meta tags →
 microdata → heuristics). Each check appends an immutable **snapshot** (price, currency,
 in-stock, extraction method) — the snapshot table is the single source of truth: current
-state is the latest snapshot, history is all of them, and alerts come from comparing the
-latest two. `null` always means "unknown", never a guess.
+state is the latest snapshot, history is all of them, and alerts come from the latest
+snapshot, the one before it, and your target price. `null` always means "unknown",
+never a guess.
 
 ---
 

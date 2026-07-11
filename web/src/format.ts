@@ -17,6 +17,22 @@ export function formatPrice(minor: number | null, currency: string | null, local
   }
 }
 
+function minorUnitDigits(currency: string): number {
+  return ZERO_DECIMAL.has(currency.toUpperCase()) ? 0 : 2;
+}
+
+/** User-typed display amount ("49.99", "4980") → integer minor units; null if not a positive number. */
+export function displayToMinor(value: string, currency: string): number | null {
+  const n = Number(value.trim());
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.round(n * 10 ** minorUnitDigits(currency));
+}
+
+/** Integer minor units → plain display amount for an input field ("49.99", "4980"). */
+export function minorToDisplay(minor: number, currency: string): string {
+  return (minor / 10 ** minorUnitDigits(currency)).toString();
+}
+
 export function formatDate(iso: string | null, locale: Locale = 'en', neverLabel = 'never'): string {
   if (!iso) return neverLabel;
   return new Date(iso).toLocaleString(INTL_LOCALE[locale]);

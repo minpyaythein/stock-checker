@@ -49,13 +49,15 @@ fi
 # 3. Local secrets -----------------------------------------------------------
 if [ ! -f .env ]; then
   warn ".env not found — creating one with dev defaults."
-  warn "Edit it to add your DISCORD_WEBHOOK_URL if you want to test alerts."
+  warn "Edit it to add Discord webhook URLs if you want to test alerts."
   cat > .env <<'EOF'
 # Local dev secrets — git-ignored, never commit real values.
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=dev-password
-# Paste a Discord webhook URL here to test alerts locally (optional):
-DISCORD_WEBHOOK_URL=
+# One Discord webhook per alert channel (all optional — unset disables that kind):
+DISCORD_WEBHOOK_STOCK=
+DISCORD_WEBHOOK_PRICE=
+DISCORD_WEBHOOK_ERROR=
 EOF
   ok "Wrote .env (ADMIN_USERNAME=admin / ADMIN_PASSWORD=dev-password)"
 else

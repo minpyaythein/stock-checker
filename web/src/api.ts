@@ -4,11 +4,23 @@ export interface ProductRow {
   url: string;
   active: number;
   created_at: string;
+  target_price: number | null;
+  target_currency: string | null;
+  stock_notified_at: string | null;
+  price_notified_at: string | null;
   price: number | null;
   currency: string | null;
   in_stock: number | null;
   status: 'ok' | 'no_data' | 'fetch_error' | null;
   checked_at: string | null;
+}
+
+/** Global check schedule; times are JST. Mirrors the worker's Schedule type. */
+export interface Schedule {
+  intervalMinutes: number;
+  start: string; // "HH:MM"
+  end: string; // "HH:MM"; "24:00" = end of day
+  days: number[]; // JS getDay values 0 (Sun) – 6 (Sat)
 }
 
 export interface SnapshotRow {
@@ -94,11 +106,22 @@ export const apiClient = {
     return res.ok;
   },
   listProducts: () => request<ProductRow[]>('/api/products'),
-  addProduct: (name: string, url: string) =>
-    request<ProductRow>('/api/products', { method: 'POST', body: JSON.stringify({ name, url }) }),
+  addProduct: (name: string, url: string, target?: { price: number; currency: string }) =>
+    request<ProductRow>('/api/products', {
+      method: 'POST',
+      body: JSON.stringify({ name, url, target_price: target?.price, target_currency: target?.currency }),
+    }),
   deleteProduct: (id: number) => request<{ ok: true }>(`/api/products/${id}`, { method: 'DELETE' }).then(() => undefined),
   setActive: (id: number, active: boolean) =>
     request<{ ok: true }>(`/api/products/${id}`, { method: 'PATCH', body: JSON.stringify({ active }) }).then(() => undefined),
+  setTarget: (id: number, price: number | null, currency: string | null) =>
+    request<{ ok: true }>(`/api/products/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ target_price: price, target_currency: currency }),
+    }).then(() => undefined),
+  getSchedule: () => request<Schedule>('/api/schedule'),
+  saveSchedule: (schedule: Schedule) =>
+    request<Schedule>('/api/schedule', { method: 'PUT', body: JSON.stringify(schedule) }),
   snapshots: (id: number, limit = 200) => request<SnapshotRow[]>(`/api/products/${id}/snapshots?limit=${limit}`),
   testCheck: (url: string) => request<TestCheckResult>('/api/test-check', { method: 'POST', body: JSON.stringify({ url }) }),
   checkNow: (id: number) => request<SnapshotRow>(`/api/products/${id}/check`, { method: 'POST' }),

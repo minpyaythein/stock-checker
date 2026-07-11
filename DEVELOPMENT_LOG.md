@@ -140,12 +140,69 @@ A specific, dated record of what was built and decided. Read this when picking u
   skipped — it needs a `sort_order` migration + reorder API for marginal gain on a
   small private list; column sorting covers the practical need.
 
+### 2.7 20-product cap on the watch list (2026-07-11)
+
+- `POST /api/products` now returns 409 once 20 products exist (`MAX_PRODUCTS` in
+  `src/api.ts`; count via `countProducts` in `src/db.ts`). Rationale: every product is
+  one outbound fetch per 30-minute cron tick, so the cap protects the free-tier check
+  budget. Paused products hold a slot; deleting frees one.
+- Server-enforced only — the add form already surfaces API error messages, so no
+  frontend change was needed. Covered by an API test (84 tests green). README (EN/JA)
+  notes the cap in the $0-hosting bullet.
+
+---
+
+## Phase 3: Alert redesign + check schedule (2026-07-11)
+
+### 3.1 Buying-focused alert rules
+- **Design change** (user request): alerts are for *buying*, not observing. New rules in
+  `src/alerts.ts` (`decideAlerts(ctx)` — still pure, now takes a context object):
+  - **In stock 🎉** — fires on the out→in transition, then at most one reminder per 24h
+    while it stays in stock. A manual "Check now" always pings when in stock.
+  - **Price 📉** — only with a user-set target price (`products.target_price` +
+    `target_currency`, set on the add form or detail page): fires when the checked price
+    is ≤ target in the same currency, on the crossing and then at most once per 24h.
+    **Price rises never ping** (removed `price_rise`).
+  - **Broken check ⚠️** — unchanged (once at exactly 3 consecutive failures).
+- Migration `0002`: products gain `target_price`, `target_currency`,
+  `stock_notified_at`, `price_notified_at` (the 24h reminder clocks, stamped after each
+  webhook attempt); plus a `settings` key/value table.
+- Targets travel as integer minor units + ISO currency (same discipline as snapshots);
+  the web UI converts display↔minor using the preview/latest-snapshot currency and
+  refuses to set a target when no currency is known.
+
+### 3.2 User-configurable check schedule (JST)
+- New settings page (`#/settings`, gear icon in the header): interval (15 min–24 h in
+  the UI), active hours, and weekdays — all JST (UTC+9, no DST).
+- Cloudflare crons can't change at runtime, so wrangler.toml now fires `*/15 * * * *`
+  and `src/schedule.ts` `shouldRunNow()` gates each tick: JST weekday → JST window
+  (start ≤ t < end, wrapping past midnight when start > end; end `24:00` = end of day)
+  → interval alignment from JST midnight. Default = old behavior (30 min, all day,
+  every day). Schedule stored as JSON in `settings` via `GET/PUT /api/schedule`.
+- Dev gotcha: `/__scheduled?cron=manual` (any non-production cron spec) bypasses the
+  gate so local manual triggers always run.
+- 110 tests green (was 84): new alert-rule matrix, JST schedule math incl. rollover and
+  wrap windows, target CRUD + validation, schedule endpoints, reminder-stamp checks.
+
+### 3.3 Per-kind Discord channels (2026-07-11)
+- One Discord channel (webhook) per alert kind, replacing the single
+  `DISCORD_WEBHOOK_URL`: `DISCORD_WEBHOOK_STOCK` 🎉 / `DISCORD_WEBHOOK_PRICE` 📉 /
+  `DISCORD_WEBHOOK_ERROR` ⚠️. Routing in `src/discord.ts` (`webhookFor` +
+  `dispatchAlerts`, one POST per channel per product check).
+- Each webhook is optional: unset silently disables that kind, and the 24h reminder
+  clocks are stamped only for alerts whose channel exists — so configuring a channel
+  later starts alerts fresh instead of thinking they were already sent.
+- `local_setup.sh` seeds the three vars in fresh `.env` files; README (EN/JA) env
+  tables, ARCHITECTURE and CLAUDE.md secrets sections updated. 112 tests green.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)
 
 - Project name: **Stock Checker**.
-- Check cadence: **every 30 minutes** (cron in `wrangler.toml`).
+- Check cadence: **user-scheduled, default every 30 minutes** (underlying cron fires
+  every 15 min — the finest setting — and `src/schedule.ts` gates each tick; JST).
+- Watch list cap: **20 products** (`MAX_PRODUCTS` in `src/api.ts`).
 - Prices stored as **integer minor units** + separate ISO 4217 currency column.
 - `null` means **unknown, never guessed** — across DB, API, and UI.
 - Monthly hosting cost target: **$0** (AI costs, when enabled later, are the only exception).

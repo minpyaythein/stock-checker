@@ -33,7 +33,7 @@ body {
     color 200ms ease;
 }
 .container { max-width: 900px; margin: 0 auto; padding: 1rem; }
-header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
 header.top h1 { font-size: 1.3rem; }
 header.top h1 a { color: inherit; text-decoration: none; }
 /* Header action buttons match the pill toggles' height. */
@@ -75,7 +75,8 @@ th button.sort:hover:not(:disabled) { color: var(--accent); opacity: 1; }
 .error-text { color: var(--error); }
 .muted { color: var(--muted); font-size: 0.9rem; }
 form.stack { display: grid; gap: 0.75rem; max-width: 480px; }
-input {
+form.stack label { display: grid; gap: 0.35rem; }
+input, select {
   padding: 0.45rem;
   font-size: 1rem;
   background: var(--surface);
@@ -83,6 +84,18 @@ input {
   border: 1px solid var(--border);
   border-radius: 4px;
 }
+
+/* Settings page */
+.time-range { display: flex; align-items: center; gap: 0.5rem; }
+.day-row { display: flex; gap: 0.75rem; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.75rem; margin: 0; }
+.day-row legend { padding: 0 0.3rem; }
+form.stack label.day-pick { display: flex; align-items: center; gap: 0.35rem; }
+.day-pick input { accent-color: var(--accent); }
+
+/* Target-price editor on the product detail page */
+div.target-row { margin: 0.5rem 0; }
+div.target-row label { display: inline-flex; align-items: center; gap: 0.5rem; }
+div.target-row input { width: 7rem; }
 pre.preview { background: var(--chip-bg); padding: 0.75rem; overflow-x: auto; }
 .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
 .sparkline { color: var(--accent); }

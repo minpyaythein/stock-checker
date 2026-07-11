@@ -1,12 +1,41 @@
 import type { NewSnapshot, Product, ProductWithLatest, Snapshot } from './types';
 
-export async function insertProduct(db: D1Database, name: string, url: string): Promise<Product> {
+/** Read a JSON value from the settings table; null if the key is absent. */
+export async function getSetting<T>(db: D1Database, key: string): Promise<T | null> {
+  const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>();
+  if (!row) return null;
+  try {
+    return JSON.parse(row.value) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function putSetting(db: D1Database, key: string, value: unknown): Promise<void> {
+  await db
+    .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .bind(key, JSON.stringify(value))
+    .run();
+}
+
+export async function insertProduct(
+  db: D1Database,
+  name: string,
+  url: string,
+  targetPrice: number | null = null,
+  targetCurrency: string | null = null,
+): Promise<Product> {
   const row = await db
-    .prepare('INSERT INTO products (name, url) VALUES (?, ?) RETURNING *')
-    .bind(name, url)
+    .prepare('INSERT INTO products (name, url, target_price, target_currency) VALUES (?, ?, ?, ?) RETURNING *')
+    .bind(name, url, targetPrice, targetCurrency)
     .first<Product>();
   if (!row) throw new Error('product insert returned no row');
   return row;
+}
+
+export async function countProducts(db: D1Database): Promise<number> {
+  const row = await db.prepare('SELECT COUNT(*) AS n FROM products').first<{ n: number }>();
+  return row?.n ?? 0;
 }
 
 export async function listActiveProducts(db: D1Database): Promise<Product[]> {
@@ -43,6 +72,32 @@ export async function deleteProduct(db: D1Database, id: number): Promise<void> {
 
 export async function setProductActive(db: D1Database, id: number, active: boolean): Promise<void> {
   await db.prepare('UPDATE products SET active = ? WHERE id = ?').bind(active ? 1 : 0, id).run();
+}
+
+/** Set (or clear, with nulls) the price-drop target. Clearing also resets the reminder clock. */
+export async function setProductTarget(
+  db: D1Database,
+  id: number,
+  targetPrice: number | null,
+  targetCurrency: string | null,
+): Promise<void> {
+  await db
+    .prepare(
+      'UPDATE products SET target_price = ?, target_currency = ?, price_notified_at = NULL WHERE id = ?',
+    )
+    .bind(targetPrice, targetCurrency, id)
+    .run();
+}
+
+/** Record when an alert kind was last sent (powers the once-per-24h reminders). */
+export async function markNotified(
+  db: D1Database,
+  id: number,
+  kind: 'stock' | 'price',
+  at: string,
+): Promise<void> {
+  const column = kind === 'stock' ? 'stock_notified_at' : 'price_notified_at';
+  await db.prepare(`UPDATE products SET ${column} = ? WHERE id = ?`).bind(at, id).run();
 }
 
 export async function insertSnapshot(db: D1Database, s: NewSnapshot): Promise<Snapshot> {

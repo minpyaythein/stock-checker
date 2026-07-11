@@ -1,11 +1,21 @@
 import { decideAlerts } from './alerts';
-import { countConsecutiveFailures, getLatestOkSnapshot, insertSnapshot, listActiveProducts } from './db';
-import { sendDiscordAlerts } from './discord';
+import {
+  countConsecutiveFailures,
+  getLatestOkSnapshot,
+  insertSnapshot,
+  listActiveProducts,
+  markNotified,
+} from './db';
+import { dispatchAlerts } from './discord';
 import { extract } from './extract';
 import { fetchPage } from './fetcher';
 import type { Env, NewSnapshot, Product, Snapshot } from './types';
 
-export async function checkProduct(env: Env, product: Product): Promise<Snapshot> {
+export async function checkProduct(
+  env: Env,
+  product: Product,
+  opts: { manual?: boolean } = {},
+): Promise<Snapshot> {
   const fetched = await fetchPage(product.url);
   let next: NewSnapshot;
   if (!fetched.ok) {
@@ -36,9 +46,25 @@ export async function checkProduct(env: Env, product: Product): Promise<Snapshot
   const prevOk = await getLatestOkSnapshot(env.DB, product.id);
   const inserted = await insertSnapshot(env.DB, next);
   const failures = await countConsecutiveFailures(env.DB, product.id);
-  const alerts = decideAlerts(prevOk, inserted, failures);
-  if (env.DISCORD_WEBHOOK_URL) {
-    await sendDiscordAlerts(env.DISCORD_WEBHOOK_URL, product, alerts);
+  const now = new Date();
+  const alerts = decideAlerts({
+    prevOk,
+    curr: inserted,
+    consecutiveFailures: failures,
+    manual: opts.manual ?? false,
+    targetPrice: product.target_price,
+    targetCurrency: product.target_currency,
+    stockNotifiedAt: product.stock_notified_at,
+    priceNotifiedAt: product.price_notified_at,
+    now,
+  });
+  // Stamp AFTER attempting delivery so the 24h reminder clock tracks what
+  // was actually sent to a configured channel, not what was merely decided.
+  const attempted = await dispatchAlerts(env, product, alerts);
+  const iso = now.toISOString();
+  for (const alert of attempted) {
+    if (alert.type === 'in_stock') await markNotified(env.DB, product.id, 'stock', iso);
+    if (alert.type === 'price_drop') await markNotified(env.DB, product.id, 'price', iso);
   }
   return inserted;
 }

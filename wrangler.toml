@@ -2,8 +2,10 @@ name = "stock-checker"
 main = "src/index.ts"
 compatibility_date = "2025-09-06"
 
+# Fires at the schedule's finest granularity (15 min); src/index.ts gates
+# each tick against the user-configured schedule stored in D1.
 [triggers]
-crons = ["*/30 * * * *"]
+crons = ["*/15 * * * *"]
 
 [[d1_databases]]
 binding = "DB"

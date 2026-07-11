@@ -122,6 +122,11 @@ A specific, dated record of what was built and decided. Read this when picking u
   (title left, toggles rightmost), replacing the viewport-fixed toggle corner, and the
   app nav was reordered so the toggles sit rightmost there too — the toggles occupy
   the exact same position before and after logging in.
+- Follow-up (same day): the add-form's Save button no longer disables silently.
+  Save (and Test check) stay enabled; clicking with a missing prerequisite shows a
+  translated warning instead (name required / URL required / run a test check first),
+  which clears as soon as the cause is fixed. The test-check gate itself is unchanged —
+  editing the URL still resets the preview, so Save always matches a seen preview.
 
 ---
 

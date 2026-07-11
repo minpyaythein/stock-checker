@@ -43,9 +43,8 @@ export default function App() {
     <div className="container">
       <header className="top">
         <h1><a href="#/">📦 Stock Checker</a></h1>
+        {/* Toggles stay rightmost — same spot as on the login screen. */}
         <nav className="actions">
-          <ThemeToggle />
-          <LangToggle />
           <a href="#/add">
             <button className="icon-label">
               <svg
@@ -66,6 +65,8 @@ export default function App() {
             </button>
           </a>
           <button className="ghost" onClick={logOut}>{t('logOut')}</button>
+          <ThemeToggle />
+          <LangToggle />
         </nav>
       </header>
       {view}

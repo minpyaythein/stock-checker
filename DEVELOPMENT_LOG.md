@@ -118,6 +118,10 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Deliberate non-translations: product names/URLs (user data renders as stored) and
   the add-form preview's field labels (they mirror the extractor's field names).
 - Frontend-only change: worker untouched, 83 tests still green, web build clean.
+- Follow-up (same day): the login screen now renders the same header as the app
+  (title left, toggles rightmost), replacing the viewport-fixed toggle corner, and the
+  app nav was reordered so the toggles sit rightmost there too — the toggles occupy
+  the exact same position before and after logging in.
 
 ---
 

@@ -128,6 +128,18 @@ A specific, dated record of what was built and decided. Read this when picking u
   which clears as soon as the cause is fixed. The test-check gate itself is unchanged —
   editing the URL still resets the preview, so Save always matches a seen preview.
 
+### 2.6 Sortable product list (2026-07-11)
+
+- Column headers (Product / Price / Stock / Last checked) are now click-to-sort
+  buttons: first click sorts ascending, second flips. The active column shows a ▲/▼
+  arrow and sets `aria-sort`; the choice persists in localStorage
+  (`stock-checker-sort`). No stored sort = the API's original order.
+- Frontend-only (client-side sort of the already-joined list rows); rows with no
+  data for the active column sink to the bottom in either direction; names compare
+  locale-aware. Drag-and-drop manual ordering was considered and deliberately
+  skipped — it needs a `sort_order` migration + reorder API for marginal gain on a
+  small private list; column sorting covers the practical need.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

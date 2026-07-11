@@ -65,6 +65,9 @@ button.ghost { background: none; border-color: var(--border); color: inherit; }
 button.ghost:hover:not(:disabled) { opacity: 1; border-color: var(--muted); }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+/* Sortable column headers — render as plain header text, arrow marks the active sort. */
+th button.sort { background: none; border: none; padding: 0; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; }
+th button.sort:hover:not(:disabled) { color: var(--accent); opacity: 1; }
 .badge { border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.85rem; white-space: nowrap; }
 .badge.in { background: #16a34a22; color: #16a34a; }
 .badge.out { background: #dc262622; color: var(--error); }

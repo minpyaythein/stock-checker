@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiClient, type ProductRow, type SnapshotRow } from '../api';
+import { useI18n } from '../i18n';
 import { formatDate, formatPrice } from '../format';
 import { PriceChart } from './PriceChart';
 import { StockBadge } from './StockBadge';
 
 export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean }) {
+  const { locale, t } = useI18n();
   const [product, setProduct] = useState<ProductRow | null>(null);
   const [snapshots, setSnapshots] = useState<SnapshotRow[]>([]);
   const [busy, setBusy] = useState(false);
@@ -23,7 +25,7 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
   useEffect(() => { void load(); }, [load]);
 
   if (error) return <p className="error-text">{error}</p>;
-  if (product === null) return <p className="muted">Loading… (or product not found)</p>;
+  if (product === null) return <p className="muted">{t('notFound')}</p>;
 
   async function action(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -44,25 +46,25 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
       <h2>{product.name}</h2>
       <p>
         <StockBadge inStock={product.in_stock} status={product.status} />{' '}
-        <strong>{formatPrice(product.price, product.currency)}</strong>{' '}
-        <span className="muted">last checked {formatDate(product.checked_at)}</span>
+        <strong>{formatPrice(product.price, product.currency, locale)}</strong>{' '}
+        <span className="muted">{t('lastChecked')} {formatDate(product.checked_at, locale, t('never'))}</span>
       </p>
       <p><a href={product.url} target="_blank" rel="noreferrer">{product.url}</a></p>
       {latest && latest.status !== 'ok' && (
         <p className="error-text">
-          ⚠️ Last check couldn't read this page ({latest.error_message ?? latest.status}) — data may be stale.
+          {t('staleWarning', { reason: latest.error_message ?? latest.status })}
         </p>
       )}
       {loggedIn && (
         <p className="actions">
-          <button disabled={busy} onClick={() => action(() => apiClient.checkNow(product.id))}>Check now</button>
+          <button disabled={busy} onClick={() => action(() => apiClient.checkNow(product.id))}>{t('checkNow')}</button>
           <button disabled={busy} onClick={() => action(() => apiClient.setActive(product.id, product.active === 0))}>
-            {product.active === 1 ? 'Pause' : 'Resume'}
+            {product.active === 1 ? t('pause') : t('resume')}
           </button>
           <button
             disabled={busy}
             onClick={() => {
-              if (window.confirm(`Delete ${product.name} and its history?`)) {
+              if (window.confirm(t('confirmDelete', { name: product.name }))) {
                 void action(async () => {
                   await apiClient.deleteProduct(product.id);
                   window.location.hash = '#/';
@@ -70,23 +72,29 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
               }
             }}
           >
-            Delete
+            {t('delete')}
           </button>
         </p>
       )}
       <PriceChart snapshots={snapshots} />
-      <h3>Recent checks</h3>
+      <h3>{t('recentChecks')}</h3>
       <table>
         <thead>
-          <tr><th>When</th><th>Status</th><th>Price</th><th>Stock</th><th>Method</th></tr>
+          <tr>
+            <th>{t('colWhen')}</th>
+            <th>{t('colStatus')}</th>
+            <th>{t('colPrice')}</th>
+            <th>{t('colStock')}</th>
+            <th>{t('colMethod')}</th>
+          </tr>
         </thead>
         <tbody>
           {snapshots.slice(0, 20).map((s) => (
             <tr key={s.id}>
-              <td className="muted">{formatDate(s.checked_at)}</td>
+              <td className="muted">{formatDate(s.checked_at, locale, t('never'))}</td>
               <td>{s.status === 'ok' ? 'ok' : <span className="error-text">{s.status}{s.error_message ? `: ${s.error_message}` : ''}</span>}</td>
-              <td>{formatPrice(s.price, s.currency)}</td>
-              <td>{s.in_stock === 1 ? 'in' : s.in_stock === 0 ? 'out' : '—'}</td>
+              <td>{formatPrice(s.price, s.currency, locale)}</td>
+              <td>{s.in_stock === 1 ? t('stockIn') : s.in_stock === 0 ? t('stockOut') : '—'}</td>
               <td className="muted">{s.extraction_method ?? '—'}</td>
             </tr>
           ))}

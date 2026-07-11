@@ -1,26 +1,121 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-body { margin: 0; }
+/* Theme tokens — same palette as minpyaythein.dev. The `dark` class on <html>
+   swaps the tokens, so components never mention colors directly. */
+:root {
+  --accent: #2c4f76;
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --text: #1d1c1a;
+  --muted: #6d6a64;
+  --border: #e7e4de;
+  --chip-bg: #f1efe9;
+  --error: #dc2626;
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+:root.dark {
+  --accent: #6ea4dd;
+  --bg: #15130f;
+  --surface: #1c1a16;
+  --text: #ede9e0;
+  --muted: #918a7c;
+  --border: #2e2b24;
+  --chip-bg: #26231d;
+  --error: #ef7b7b;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
 .container { max-width: 900px; margin: 0 auto; padding: 1rem; }
-header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 header.top h1 { font-size: 1.3rem; }
 header.top h1 a { color: inherit; text-decoration: none; }
-nav a, button { cursor: pointer; }
+/* Header action buttons match the pill toggles' height. */
+header.top nav button { padding: 5px 10px; font-size: 12.5px; font-weight: 500; line-height: 1.4; }
+/* Button with a small leading icon (e.g. the add-product plus). */
+button.icon-label { display: inline-flex; align-items: center; gap: 5px; }
+a { color: var(--accent); }
+
+/* One uniform button design app-wide: solid accent primary, `.ghost` for
+   secondary actions. Same font, padding, and radius everywhere. */
+button {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+button:hover:not(:disabled) { opacity: 0.85; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.ghost { background: none; border-color: var(--border); color: inherit; }
+button.ghost:hover:not(:disabled) { opacity: 1; border-color: var(--muted); }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #8884; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
 .badge { border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.85rem; white-space: nowrap; }
 .badge.in { background: #16a34a22; color: #16a34a; }
-.badge.out { background: #dc262622; color: #dc2626; }
-.badge.unknown { background: #6b728022; color: #6b7280; }
-.error-text { color: #dc2626; }
-.muted { color: #6b7280; font-size: 0.9rem; }
+.badge.out { background: #dc262622; color: var(--error); }
+.badge.unknown { background: #6b728022; color: var(--muted); }
+.error-text { color: var(--error); }
+.muted { color: var(--muted); font-size: 0.9rem; }
 form.stack { display: grid; gap: 0.75rem; max-width: 480px; }
-input { padding: 0.45rem; font-size: 1rem; }
-pre.preview { background: #8881; padding: 0.75rem; overflow-x: auto; }
-.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.sparkline { color: #2563eb; }
-button.ghost { background: none; border: 1px solid #8886; border-radius: 6px; padding: 0.35rem 0.7rem; color: inherit; }
+input {
+  padding: 0.45rem;
+  font-size: 1rem;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+pre.preview { background: var(--chip-bg); padding: 0.75rem; overflow-x: auto; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.sparkline { color: var(--accent); }
+
+/* Pill-group toggles (theme + language) — matches the portfolio header. */
+.pill-group { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.pill-group button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.pill-group button:hover { color: var(--text); opacity: 1; }
+.pill-group button.active { background: var(--accent); color: #fff; }
+
 .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-.login-card { display: grid; gap: 0.75rem; width: 100%; max-width: 320px; padding: 1.75rem; border: 1px solid #8884; border-radius: 12px; }
+.login-toggles { position: fixed; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+.login-card {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 320px;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
 .login-card h1 { margin: 0; font-size: 1.4rem; text-align: center; }
 .login-card p { margin: 0; }
 .login-card input { width: 100%; box-sizing: border-box; }

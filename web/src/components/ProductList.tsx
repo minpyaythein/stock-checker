@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { apiClient, type ProductRow } from '../api';
+import { useI18n } from '../i18n';
 import { formatDate, formatPrice } from '../format';
 import { Sparkline } from './Sparkline';
 import { StockBadge } from './StockBadge';
 
 export function ProductList() {
+  const { locale, t } = useI18n();
   const [products, setProducts] = useState<ProductRow[] | null>(null);
   const [sparks, setSparks] = useState<Record<number, number[]>>({});
   const [error, setError] = useState<string | null>(null);
@@ -29,26 +31,32 @@ export function ProductList() {
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  if (error) return <p className="error-text">Failed to load products: {error}</p>;
-  if (products === null) return <p className="muted">Loading…</p>;
-  if (products.length === 0) return <p className="muted">No products yet — add one!</p>;
+  if (error) return <p className="error-text">{t('failedLoad')}: {error}</p>;
+  if (products === null) return <p className="muted">{t('loading')}</p>;
+  if (products.length === 0) return <p className="muted">{t('noProducts')}</p>;
 
   return (
     <table>
       <thead>
-        <tr><th>Product</th><th>Price</th><th>Stock</th><th>Trend</th><th>Last checked</th></tr>
+        <tr>
+          <th>{t('colProduct')}</th>
+          <th>{t('colPrice')}</th>
+          <th>{t('colStock')}</th>
+          <th>{t('colTrend')}</th>
+          <th>{t('colLastChecked')}</th>
+        </tr>
       </thead>
       <tbody>
         {products.map((p) => (
           <tr key={p.id}>
             <td>
               <a href={`#/product/${p.id}`}>{p.name}</a>
-              {p.active === 0 && <span className="muted"> (paused)</span>}
+              {p.active === 0 && <span className="muted"> {t('paused')}</span>}
             </td>
-            <td>{formatPrice(p.price, p.currency)}</td>
+            <td>{formatPrice(p.price, p.currency, locale)}</td>
             <td><StockBadge inStock={p.in_stock} status={p.status} /></td>
             <td><Sparkline values={sparks[p.id] ?? []} /></td>
-            <td className="muted">{formatDate(p.checked_at)}</td>
+            <td className="muted">{formatDate(p.checked_at, locale, t('never'))}</td>
           </tr>
         ))}
       </tbody>

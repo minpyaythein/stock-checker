@@ -102,6 +102,23 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Docs updated: ARCHITECTURE trade-off #2 + secrets list, README (EN/JA) feature line
   and env-var table, and `local_setup.sh` seeds `ADMIN_USERNAME=admin` in fresh `.env`.
 
+### 2.5 Light/dark theme + EN/JA language switch (2026-07-11)
+- Dashboard restyled onto CSS custom-property tokens using the same palette and
+  pill-toggle design as the portfolio site (minpyaythein.dev) — a `dark` class on
+  `<html>` swaps the tokens, so components never name colors.
+- **Theme** (`web/src/theme.ts`): light / dark / system model. An explicit pick
+  persists in localStorage (`stock-checker-theme`); without one the OS preference is
+  followed live via `matchMedia`. An inline script in `index.html` applies the class
+  before first paint (no flash). Toggle = sun/moon pill group.
+- **i18n** (`web/src/i18n.tsx`): zero-dependency React context with a typed `t(key)`
+  dictionary (EN + JA), persisted in localStorage (`stock-checker-lang`), defaulting
+  from `navigator.language`. EN/JA pill toggle next to the theme toggle; both appear
+  in the app header and on the login screen. Dates/prices format via locale-aware
+  `Intl` in `web/src/format.ts`.
+- Deliberate non-translations: product names/URLs (user data renders as stored) and
+  the add-form preview's field labels (they mirror the extractor's field names).
+- Frontend-only change: worker untouched, 83 tests still green, web build clean.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

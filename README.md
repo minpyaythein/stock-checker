@@ -44,6 +44,9 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
   found on a URL before you commit to watching it.
 - **Private by default** — the whole dashboard sits behind a login; only someone with
   the admin username + password can view watched products, add them, or run a check.
+- **Light/dark theme & English/Japanese UI** — pill toggles in the header (matching
+  minpyaythein.dev); theme follows the OS until you pick, and both choices persist.
+  Product names always render as entered — user data is never translated.
 - **$0 hosting** — Cloudflare Workers free tier: real 30-minute cron included.
 
 ---

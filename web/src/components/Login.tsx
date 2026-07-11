@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { apiClient, setCredentials } from '../api';
+import { useI18n } from '../i18n';
+import { LangToggle, ThemeToggle } from './Toggles';
 
 /**
  * Full-page login gate. The whole app is private, so nothing else renders
@@ -8,6 +10,7 @@ import { apiClient, setCredentials } from '../api';
  * the app.
  */
 export function Login({ onSuccess }: { onSuccess: () => void }) {
+  const { t } = useI18n();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
@@ -32,12 +35,16 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <div className="login-screen">
+      <div className="login-toggles">
+        <ThemeToggle />
+        <LangToggle />
+      </div>
       <form className="login-card" onSubmit={submit}>
         <h1>📦 Stock Checker</h1>
-        <p className="muted">Log in to continue.</p>
+        <p className="muted">{t('loginLead')}</p>
         <input
           type="text"
-          placeholder="Username"
+          placeholder={t('username')}
           autoComplete="username"
           value={username}
           autoFocus
@@ -48,7 +55,7 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
         />
         <input
           type="password"
-          placeholder="Password"
+          placeholder={t('password')}
           autoComplete="current-password"
           value={password}
           onChange={(e) => {
@@ -57,9 +64,9 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
           }}
         />
         <button type="submit" disabled={busy || !username || !password}>
-          {busy ? 'Checking…' : 'Log in'}
+          {busy ? t('checking') : t('logIn')}
         </button>
-        {error && <p className="error-text">Wrong username or password — try again.</p>}
+        {error && <p className="error-text">{t('loginError')}</p>}
       </form>
     </div>
   );

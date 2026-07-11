@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { apiClient, type TestCheckResult } from '../api';
+import { useI18n } from '../i18n';
 import { formatPrice } from '../format';
 
 export function AddProduct() {
+  const { locale, t } = useI18n();
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [checking, setChecking] = useState(false);
@@ -35,8 +37,8 @@ export function AddProduct() {
   const result = preview?.result;
   return (
     <form className="stack" onSubmit={(e) => e.preventDefault()}>
-      <h2>Add a product to watch</h2>
-      <input placeholder="Product name" value={name} onChange={(e) => setName(e.target.value)} />
+      <h2>{t('addTitle')}</h2>
+      <input placeholder={t('namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} />
       <input
         placeholder="https://shop.example/product-page"
         value={url}
@@ -44,26 +46,29 @@ export function AddProduct() {
       />
       <div className="actions">
         <button onClick={runTestCheck} disabled={!url || checking}>
-          {checking ? 'Checking…' : 'Test check'}
+          {checking ? t('checking') : t('testCheck')}
         </button>
-        <button onClick={save} disabled={!name || preview === null}>Save</button>
+        <button onClick={save} disabled={!name || preview === null}>{t('save')}</button>
+        <button type="button" className="ghost" onClick={() => { window.location.hash = '#/'; }}>
+          {t('cancel')}
+        </button>
       </div>
       {error && <p className="error-text">{error}</p>}
       {preview && !preview.fetched && (
-        <p className="error-text">Couldn't fetch the page: {preview.error}</p>
+        <p className="error-text">{t('fetchFailed')}: {preview.error}</p>
       )}
       {result && (
+        // The labels mirror the extractor's field names, so they stay English
+        // in both locales; the values are translated.
         <pre className="preview">{[
-          `title:    ${result.title ?? '(none)'}`,
-          `price:    ${result.price !== undefined ? formatPrice(result.price, result.currency ?? null) : 'unknown'}`,
-          `stock:    ${result.inStock === undefined ? 'unknown' : result.inStock ? 'in stock' : 'out of stock'}`,
-          `methods:  ${result.methods.join(', ') || '(none — this site is not readable yet)'}`,
+          `title:    ${result.title ?? t('previewNone')}`,
+          `price:    ${result.price !== undefined ? formatPrice(result.price, result.currency ?? null, locale) : t('unknown')}`,
+          `stock:    ${result.inStock === undefined ? t('unknown') : result.inStock ? t('inStock') : t('outOfStock')}`,
+          `methods:  ${result.methods.join(', ') || t('previewNoMethods')}`,
         ].join('\n')}</pre>
       )}
       {result && result.price === undefined && result.inStock === undefined && (
-        <p className="error-text">
-          No price or stock signals found — checks on this URL will record "no data".
-        </p>
+        <p className="error-text">{t('noSignals')}</p>
       )}
     </form>
   );

@@ -29,7 +29,7 @@ it to an interviewer" one.
 | Runtime / hosting | Cloudflare Workers (free tier) | The only mainstream free tier with *real* scheduled jobs (30-min cron). Vercel Hobby caps cron at once per day; that kills a watcher. One platform serves API + cron + static UI. |
 | Web framework | Hono | Workers-native, tiny, TypeScript-first. Express-style ergonomics without Node baggage on the edge. |
 | Database | Cloudflare D1 (SQLite) | Free, zero ops, and history queries are plain SQL. Same platform as the Worker — no cross-service auth. |
-| Frontend | React + Vite as Worker static assets | Recognizable portfolio stack; served by the same Worker so there is exactly one deploy. |
+| Frontend | React + Vite as Worker static assets | Recognizable portfolio stack; served by the same Worker so there is exactly one deploy. Deliberately zero runtime dependencies beyond React: hash routing, hand-rolled EN/JA i18n context, and a CSS-custom-property light/dark theme instead of libraries. |
 | Alerts | Discord webhook | One HTTP POST, no API key, no OAuth. The cheapest reliable notification channel that exists. |
 | Tests | Vitest + Workers test pool | Runs the Worker + local D1 in-process; integration tests without deploying. |
 

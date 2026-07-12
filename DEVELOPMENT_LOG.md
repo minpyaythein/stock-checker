@@ -195,6 +195,31 @@ A specific, dated record of what was built and decided. Read this when picking u
 - `local_setup.sh` seeds the three vars in fresh `.env` files; README (EN/JA) env
   tables, ARCHITECTURE and CLAUDE.md secrets sections updated. 112 tests green.
 
+### 3.4 "Clean SaaS" UI redesign from a Claude Design mock (2026-07-12)
+- Whole dashboard restyled to a mock designed in Claude Design (claude.ai/design)
+  and pulled in via the DesignSync tool, iterated over three mock revisions. The
+  mock's hardcoded hex colors were all mapped to the existing CSS custom-property
+  tokens (with a derived dark palette), so light/dark both come from one implementation.
+- Typography: Instrument Sans (UI) + IBM Plex Mono (prices, timestamps, axis labels)
+  via Google Fonts. New logo: navy rounded square + white cube (`Brand` component,
+  shared by app header and login), with a matching SVG favicon in `web/public/`.
+- Shell: full-width page with a sticky, blur-backed top bar; the old logout button
+  and settings gear became an account menu (username + initials avatar → Check
+  schedule / Log out). Content column centered at 960px.
+- Detail page: price hero with change chip ("▼ ¥500 vs previous check", "% below
+  highest seen"), stat cards (lowest/highest/average/in-stock rate over loaded
+  history), 7D/30D/90D price chart with out-of-stock shading and dashed alert line,
+  price-alert card with currency-symbol input, and a real delete-confirmation modal
+  (spinner while deleting) replacing `window.confirm`.
+- Settings page: live schedule-summary banner ("Checks every 30 min · all day ·
+  every day."), styled interval select, All-day pill, Every day/Weekdays/Weekends
+  presets, Mon–Sun toggle pills.
+- Deliberate deviations from the mock: no "5 min" interval (cron floor is 15 min),
+  stat labels say "seen" instead of the mock's fake "90-day" claims, currency symbol
+  from `Intl.NumberFormat` instead of hardcoded ¥, "Administrator" instead of an
+  email in the account menu (single-admin app). Copy tweaks: "Pause checks" /
+  "Resume checks". All new strings in EN + JA.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

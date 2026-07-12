@@ -8,9 +8,19 @@ const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const DAY_KEYS: Record<number, MessageKey> = {
   0: 'daySun', 1: 'dayMon', 2: 'dayTue', 3: 'dayWed', 4: 'dayThu', 5: 'dayFri', 6: 'daySat',
 };
+const WEEKDAYS = [1, 2, 3, 4, 5];
+const WEEKENDS = [0, 6];
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+function sameDays(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort();
+  const sb = [...b].sort();
+  return sa.every((d, i) => d === sb[i]);
+}
 
 export function Settings() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<MessageKey | null>(null);
@@ -59,64 +69,137 @@ export function Settings() {
   const intervalLabel = (n: number) =>
     n < 60 ? t('intervalMin', { n: String(n) }) : t('intervalHr', { n: String(n / 60) });
 
+  const isAllDay = schedule.start === '00:00' && (schedule.end === '24:00' || schedule.end === '00:00');
+  const displayEnd = schedule.end === '24:00' ? '00:00' : schedule.end;
+
+  // "Checks every 30 min · all day · every day." — mirrors what the gate does.
+  const hoursPart = isAllDay ? t('allDay') : `${schedule.start}–${displayEnd} JST`;
+  const daysPart =
+    schedule.days.length === 0
+      ? '—'
+      : sameDays(schedule.days, ALL_DAYS)
+        ? t('everyDay')
+        : sameDays(schedule.days, WEEKDAYS)
+          ? t('weekdays')
+          : sameDays(schedule.days, WEEKENDS)
+            ? t('weekends')
+            : DAY_ORDER.filter((d) => schedule.days.includes(d))
+                .map((d) => t(DAY_KEYS[d]))
+                .join(locale === 'ja' ? '・' : ', ');
+  const summary = t('summaryText', {
+    interval: intervalLabel(schedule.intervalMinutes),
+    hours: hoursPart,
+    days: daysPart,
+  });
+
   return (
-    <form className="stack" onSubmit={(e) => e.preventDefault()}>
-      <h2>{t('checkSchedule')}</h2>
+    <div className="settings">
+      <p className="back-link">
+        <a href="#/">{t('backToList')}</a>
+      </p>
 
-      <label>
-        {t('interval')}
-        <select
-          value={schedule.intervalMinutes}
-          onChange={(e) => update({ intervalMinutes: Number(e.target.value) })}
-        >
-          {INTERVALS.map((n) => (
-            <option key={n} value={n}>{intervalLabel(n)}</option>
-          ))}
-        </select>
-      </label>
+      <div className="page-head">
+        <h2>{t('checkSchedule')}</h2>
+        <p>{t('settingsLead')}</p>
+      </div>
 
-      <label>
-        {t('timeRange')}
-        <span className="time-range">
-          <input
-            type="time"
-            step={900}
-            value={schedule.start}
-            onChange={(e) => update({ start: e.target.value })}
-          />
-          {' – '}
-          <input
-            type="time"
-            step={900}
-            value={schedule.end === '24:00' ? '00:00' : schedule.end}
-            onChange={(e) => update({ end: e.target.value })}
-          />
+      <div className="summary-banner">
+        <span className="icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7 L12 12 L15.5 14" />
+          </svg>
         </span>
-        <span className="muted">{t('timeRangeHint')}</span>
-      </label>
+        <div>
+          <div className="label">{t('scheduleSummary')}</div>
+          <div className="text">{summary}</div>
+        </div>
+      </div>
 
-      <fieldset className="day-row">
-        <legend>{t('daysOfWeek')}</legend>
-        {DAY_ORDER.map((day) => (
-          <label key={day} className="day-pick">
+      <div className="settings-stack">
+        <div>
+          <label className="field-label" htmlFor="interval-select">{t('interval')}</label>
+          <div className="select-wrap">
+            <select
+              id="interval-select"
+              value={schedule.intervalMinutes}
+              onChange={(e) => update({ intervalMinutes: Number(e.target.value) })}
+            >
+              {INTERVALS.map((n) => (
+                <option key={n} value={n}>{intervalLabel(n)}</option>
+              ))}
+            </select>
+            <span className="chev" aria-hidden="true">▾</span>
+          </div>
+        </div>
+
+        <div>
+          <div className="field-head">
+            <span className="field-label">{t('timeRange')}</span>
+            <button
+              type="button"
+              className={`pill-btn ${isAllDay ? 'on' : ''}`}
+              onClick={() => update({ start: '00:00', end: '24:00' })}
+            >
+              {t('allDay')}
+            </button>
+          </div>
+          <div className="time-range">
             <input
-              type="checkbox"
-              checked={schedule.days.includes(day)}
-              onChange={() => toggleDay(day)}
+              type="time"
+              step={900}
+              value={schedule.start}
+              onChange={(e) => update({ start: e.target.value })}
             />
-            {t(DAY_KEYS[day])}
-          </label>
-        ))}
-      </fieldset>
+            <span className="muted">–</span>
+            <input
+              type="time"
+              step={900}
+              value={displayEnd}
+              onChange={(e) => update({ end: e.target.value })}
+            />
+          </div>
+          <p className="hint">{t('timeRangeHint')}</p>
+        </div>
 
-      <div className="actions">
-        <button onClick={save} disabled={busy}>{t('save')}</button>
+        <div>
+          <div className="field-head">
+            <span className="field-label">{t('daysOfWeek')}</span>
+            <div className="actions">
+              <button type="button" className="pill-btn" onClick={() => update({ days: ALL_DAYS })}>
+                {t('everyDay')}
+              </button>
+              <button type="button" className="pill-btn" onClick={() => update({ days: WEEKDAYS })}>
+                {t('weekdays')}
+              </button>
+              <button type="button" className="pill-btn" onClick={() => update({ days: WEEKENDS })}>
+                {t('weekends')}
+              </button>
+            </div>
+          </div>
+          <div className="day-pills">
+            {DAY_ORDER.map((day) => (
+              <button
+                key={day}
+                type="button"
+                className={`pill-btn day-pill ${schedule.days.includes(day) ? 'on' : ''}`}
+                aria-pressed={schedule.days.includes(day)}
+                onClick={() => toggleDay(day)}
+              >
+                {t(DAY_KEYS[day])}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="settings-footer">
+        <button onClick={save} disabled={busy}>{saved ? t('savedOk') : t('saveChanges')}</button>
         <button type="button" className="ghost" onClick={() => { window.location.hash = '#/'; }}>
           {t('cancel')}
         </button>
-        {saved && <span className="muted">{t('savedOk')}</span>}
       </div>
       {warning && <p className="error-text">{t(warning)}</p>}
-    </form>
+    </div>
   );
 }

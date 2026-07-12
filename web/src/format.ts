@@ -17,6 +17,19 @@ export function formatPrice(minor: number | null, currency: string | null, local
   }
 }
 
+/** The bare currency symbol ("¥", "$") for input prefixes; falls back to the code. */
+export function currencySymbol(currency: string, locale: Locale = 'en'): string {
+  try {
+    const parts = new Intl.NumberFormat(INTL_LOCALE[locale], {
+      style: 'currency',
+      currency,
+    }).formatToParts(0);
+    return parts.find((p) => p.type === 'currency')?.value ?? currency;
+  } catch {
+    return currency;
+  }
+}
+
 function minorUnitDigits(currency: string): number {
   return ZERO_DECIMAL.has(currency.toUpperCase()) ? 0 : 2;
 }

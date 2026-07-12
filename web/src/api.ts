@@ -68,6 +68,11 @@ export function isLoggedIn(): boolean {
   return creds !== null;
 }
 
+/** Username of the logged-in admin (shown in the header's account menu). */
+export function getUsername(): string | null {
+  return creds?.username ?? null;
+}
+
 export function setCredentials(next: Credentials | null): void {
   creds = next;
   if (next === null) localStorage.removeItem(STORAGE_KEY);

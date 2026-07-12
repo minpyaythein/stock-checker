@@ -49,9 +49,11 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
   found on a URL before you commit to watching it.
 - **Private by default** — the whole dashboard sits behind a login; only someone with
   the admin username + password can view watched products, add them, or run a check.
-- **Light/dark theme & English/Japanese UI** — pill toggles in the header (matching
-  minpyaythein.dev); theme follows the OS until you pick, and both choices persist.
-  Product names always render as entered — user data is never translated.
+- **Light/dark theme & English/Japanese UI** — pill toggles in the header; theme
+  follows the OS until you pick, and both choices persist. The whole dashboard follows
+  a "Clean SaaS" look (navy accent, Instrument Sans + IBM Plex Mono) built from a
+  Claude Design mock. Product names always render as entered — user data is never
+  translated.
 - **$0 hosting** — Cloudflare Workers free tier: real scheduled checks down to every
   15 minutes. The watch list caps at 20 products to keep the free-tier check budget
   honest — delete one to add another.

@@ -220,6 +220,27 @@ A specific, dated record of what was built and decided. Read this when picking u
   email in the account menu (single-admin app). Copy tweaks: "Pause checks" /
   "Resume checks". All new strings in EN + JA.
 
+### 3.5 Read-only guest mode (2026-07-14)
+- The dashboard is now browsable without logging in, so the live deployment doubles
+  as a shareable portfolio demo (recruiters don't email for credentials). Designed in
+  Claude Design first, then applied from the mock.
+- Backend: one middleware rule in `src/api.ts` — GET `/api/*` routes are public,
+  every other method still goes through `adminOnly`. "Check now" and "test check"
+  stay admin-only on purpose: they make the server fetch URLs and spend the free-tier
+  check budget. Tests updated: public reads return 200 without credentials, writes
+  and check triggers still 401.
+- Frontend: login became its own `#/login` route — a standalone centered page
+  (logo + "Sign in to Stock Checker") with an "or — Continue as guest" button.
+  Guests see a "Read-only preview" banner on every page, a Log in + Check schedule
+  header instead of the account menu, no add/pause/delete/check controls, a
+  "Log in to set an alert" button on the alert card, and the schedule as read-only
+  rows with a lock note. `#/add` is the only page that forces the login screen.
+- Login keeps the theme/language pill toggles, floated to the page's top-right
+  (added to the mock in a follow-up revision).
+- Deliberate deviations from the mock: the Admin/Guest "Preview as" floating
+  switcher was mock-only scaffolding and not built, and the account menu keeps
+  "Administrator" instead of the mock's email. All new strings in EN + JA.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

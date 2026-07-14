@@ -72,9 +72,11 @@ api.post('/login', async (c) => {
   return c.json({ ok: true });
 });
 
-// Everything below /login requires the admin password. Reads are gated too:
-// the whole app is private, so only an authenticated operator sees products.
-api.use('*', adminOnly);
+// Reads (GET) are public so the dashboard works in read-only guest mode.
+// Everything that changes state or triggers work — including "check now" and
+// "test check", which make the server fetch URLs and spend the free-tier
+// check budget — requires the admin credentials.
+api.use('*', (c, next) => (c.req.method === 'GET' ? next() : adminOnly(c, next)));
 
 api.get('/products', async (c) => c.json(await listProductsWithLatest(c.env.DB)));
 

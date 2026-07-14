@@ -19,7 +19,7 @@ function sameDays(a: number[], b: number[]): boolean {
   return sa.every((d, i) => d === sb[i]);
 }
 
-export function Settings() {
+export function Settings({ loggedIn }: { loggedIn: boolean }) {
   const { locale, t } = useI18n();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,6 +116,44 @@ export function Settings() {
         </div>
       </div>
 
+      {!loggedIn && (
+        <>
+          <div className="readonly-rows">
+            <div className="row">
+              <span className="key">{t('interval')}</span>
+              <span className="val">{intervalLabel(schedule.intervalMinutes)}</span>
+            </div>
+            <div className="row">
+              <span className="key">{t('timeRange')}</span>
+              <span className="val">{hoursPart}</span>
+            </div>
+            <div className="row">
+              <span className="key">{t('daysOfWeek')}</span>
+              <span className="val">{daysPart}</span>
+            </div>
+          </div>
+          <p className="hint readonly-note">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            {t('scheduleReadOnly')}
+          </p>
+        </>
+      )}
+
+      {loggedIn && (
+      <>
       <div className="settings-stack">
         <div>
           <label className="field-label" htmlFor="interval-select">{t('interval')}</label>
@@ -200,6 +238,8 @@ export function Settings() {
         </button>
       </div>
       {warning && <p className="error-text">{t(warning)}</p>}
+      </>
+      )}
     </div>
   );
 }

@@ -76,10 +76,14 @@ JSON row in the D1 `settings` table (`GET/PUT /api/schedule`, edited at `#/setti
 **Checks run sequentially on purpose** (`runAllChecks` in `src/checker.ts`): one outbound request
 at a time is the polite-scraping stagger. Don't parallelize it.
 
-**The whole app is private.** `src/auth.ts` `adminOnly` middleware validates HTTP Basic
-credentials (`ADMIN_USERNAME`/`ADMIN_PASSWORD`) on every `/api/*` route except `/api/login`
-and `/api/health`. Reads are gated too — there is no anonymous access. Single admin account,
-no user table by design.
+**Reads are public, writes are admin-only (guest mode).** `src/api.ts` applies the
+`adminOnly` middleware (`src/auth.ts`, HTTP Basic `ADMIN_USERNAME`/`ADMIN_PASSWORD`) to
+every **non-GET** `/api/*` route except `/api/login`; GET routes are public so the
+dashboard doubles as a shareable read-only demo. Keep "check now" and "test check" as
+POSTs — they make the server fetch URLs and spend the free-tier check budget, so they
+must stay behind auth. Single admin account, no user table by design. The frontend
+mirrors this: no stored credentials = guest (read-only banner + hidden write controls),
+`#/login` is a route, `#/add` is the only admin-only page.
 
 **Money is integer minor units** (cents/yen) with a separate currency column — never floats.
 See `src/money.ts`.

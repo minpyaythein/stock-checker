@@ -118,8 +118,9 @@ is no cache-invalidation problem because nothing is ever updated in place.
   hours, weekdays) lives in the D1 `settings` table, is edited from the dashboard's
   settings page, and gates each cron tick in the scheduled handler — Cloudflare crons
   can't be changed at runtime, so the Worker skips ticks instead.
-- **Worker secrets** — `ADMIN_USERNAME` + `ADMIN_PASSWORD` (together gate the whole app
-  — login + all `/api/*`), plus one Discord webhook per alert channel:
+- **Worker secrets** — `ADMIN_USERNAME` + `ADMIN_PASSWORD` (together gate every write
+  on `/api/*` — reads are public for guest mode), plus one Discord webhook per alert
+  channel:
   `DISCORD_WEBHOOK_STOCK` / `DISCORD_WEBHOOK_PRICE` / `DISCORD_WEBHOOK_ERROR` (each
   optional — an unset webhook disables that alert kind, and its 24 h reminder clock is
   only stamped on kinds that were actually sent).
@@ -146,12 +147,14 @@ is no cache-invalidation problem because nothing is ever updated in place.
 1. **No headless browser** — JS-only pages can't be read in v1. Fine because most
    shops embed structured data server-side; upgrade path is the flag-gated AI extractor
    (or Cloudflare Browser Rendering if it ever fits the budget).
-2. **Single admin account, no user database** — it's a single-operator tool. The whole
-   app sits behind one username + password (sent as HTTP Basic auth): reads are gated
-   too, so only the authenticated operator sees the watched products. A blanket
-   `adminOnly` middleware validates both credentials on every `/api/*` route except
-   `/login` (and the public `/health` for uptime checks). At scale: real auth
-   (e.g. Cloudflare Access).
+2. **Single admin account, no user database** — it's a single-operator tool. One
+   username + password (sent as HTTP Basic auth) gates every write: the `adminOnly`
+   middleware validates both credentials on every non-GET `/api/*` route except
+   `/login` (`/health` stays public for uptime checks). GET routes are public on
+   purpose — the dashboard doubles as a shareable read-only demo (recruiters, friends),
+   and the watch list is curated knowing it's visible. The two POSTs that make the
+   server fetch URLs ("check now", "test check") are writes, so guests can't spend the
+   free-tier check budget. At scale: real auth (e.g. Cloudflare Access).
 3. **No retry queue** — a failed check just waits for the next tick. Acceptable because
    the next scheduled tick is the product's own heartbeat; a queue would add
    complexity with no user-visible benefit.
@@ -159,7 +162,7 @@ is no cache-invalidation problem because nothing is ever updated in place.
    the test-check preview before saving, `null`-means-unknown discipline, and per-snapshot
    method tracking that shows exactly where it's weak.
 5. **No CAPTCHA/Turnstile on the login form — deliberately.** Auth is stateless Basic
-   auth validated on *every* `/api/*` request, so the login form is not the only
+   auth validated on *every* write request, so the login form is not the only
    credential surface; a widget there would be security theater. The real defenses are
    a long random password (makes brute force mathematically irrelevant) and an edge
    rate-limiting rule at deploy time — which also protects the free tier's 100k

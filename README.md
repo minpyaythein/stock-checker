@@ -47,8 +47,10 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
   days of the week from the dashboard's settings page.
 - **Test before you save** — the add-product form previews exactly what the extractor
   found on a URL before you commit to watching it.
-- **Private by default** — the whole dashboard sits behind a login; only someone with
-  the admin username + password can view watched products, add them, or run a check.
+- **Read-only guest mode** — the dashboard is browsable without logging in (products,
+  charts, the check schedule), so the live app doubles as a shareable demo. Every
+  change — adding or deleting products, running checks, price alerts, schedule edits —
+  still requires the admin username + password.
 - **Light/dark theme & English/Japanese UI** — pill toggles in the header; theme
   follows the OS until you pick, and both choices persist. The whole dashboard follows
   a "Clean SaaS" look (navy accent, Instrument Sans + IBM Plex Mono) built from a
@@ -111,8 +113,8 @@ locally.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `ADMIN_USERNAME` | yes | Login username. Paired with `ADMIN_PASSWORD` to gate the **whole app**. Server-only. |
-| `ADMIN_PASSWORD` | yes | Login password — with the username, gates the **whole app** (viewing products, adding, checking). Server-only. |
+| `ADMIN_USERNAME` | yes | Login username. Paired with `ADMIN_PASSWORD` to gate **every change** (viewing is public — guest mode). Server-only. |
+| `ADMIN_PASSWORD` | yes | Login password — with the username, gates **every change** (adding, editing, deleting, running checks, schedule). Server-only. |
 | `DISCORD_WEBHOOK_STOCK` | no | Webhook for the in-stock channel 🎉. Unset = no in-stock pings. Server-only. |
 | `DISCORD_WEBHOOK_PRICE` | no | Webhook for the price-target channel 📉. Unset = no price pings. Server-only. |
 | `DISCORD_WEBHOOK_ERROR` | no | Webhook for the broken-check channel ⚠️. Unset = no error pings. Server-only. |

@@ -202,52 +202,72 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
         }
       />
 
-      {loggedIn && (
-        <section className="card">
-          <div className="card-head">
-            <div>
-              <h3>{t('priceAlert')}</h3>
-              <div className="card-sub">{t('priceAlertDesc')}</div>
-            </div>
-            {targetCurrency ? (
-              <div className="actions">
-                <div className="alert-input">
-                  <span className="prefix" aria-hidden="true">{currencySymbol(targetCurrency, locale)}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    inputMode="decimal"
-                    value={target}
-                    onChange={(e) => setTarget(e.target.value)}
-                  />
-                </div>
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    const minor = displayToMinor(target, targetCurrency);
-                    if (minor === null) {
-                      setError(t('targetInvalid'));
-                      return;
-                    }
-                    void action(() => apiClient.setTarget(product.id, minor, targetCurrency));
-                  }}
-                >
-                  {t('save')}
-                </button>
-              </div>
-            ) : (
-              <span className="muted">{t('targetNeedsPrice')}</span>
-            )}
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h3>{t('priceAlert')}</h3>
+            <div className="card-sub">{t('priceAlertDesc')}</div>
           </div>
-          {product.target_price !== null && product.target_currency && (
-            <div className="alert-active">
-              <span className="dot" aria-hidden="true" />
-              <span>
-                {t('alertActive', {
-                  price: formatPrice(product.target_price, product.target_currency, locale),
-                })}
-              </span>
+          {!loggedIn ? (
+            <a href="#/login">
+              <button type="button" className="ghost icon-label">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                {t('loginToSetAlert')}
+              </button>
+            </a>
+          ) : targetCurrency ? (
+            <div className="actions">
+              <div className="alert-input">
+                <span className="prefix" aria-hidden="true">{currencySymbol(targetCurrency, locale)}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputMode="decimal"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                />
+              </div>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  const minor = displayToMinor(target, targetCurrency);
+                  if (minor === null) {
+                    setError(t('targetInvalid'));
+                    return;
+                  }
+                  void action(() => apiClient.setTarget(product.id, minor, targetCurrency));
+                }}
+              >
+                {t('save')}
+              </button>
+            </div>
+          ) : (
+            <span className="muted">{t('targetNeedsPrice')}</span>
+          )}
+        </div>
+        {product.target_price !== null && product.target_currency && (
+          <div className="alert-active">
+            <span className="dot" aria-hidden="true" />
+            <span>
+              {t('alertActive', {
+                price: formatPrice(product.target_price, product.target_currency, locale),
+              })}
+            </span>
+            {loggedIn && (
               <button
                 className="link"
                 disabled={busy}
@@ -255,10 +275,10 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
               >
                 {t('remove')}
               </button>
-            </div>
-          )}
-        </section>
-      )}
+            )}
+          </div>
+        )}
+      </section>
 
       <section className="card flush">
         <div className="card-head">

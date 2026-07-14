@@ -39,15 +39,24 @@ describe('auth', () => {
     expect(res.status).toBe(401);
   });
 
-  it('rejects a valid username with the wrong password on protected routes', async () => {
-    const bad = { Authorization: `Basic ${btoa('test-user:wrong')}` };
-    const res = await app.request('/api/products', { headers: bad }, env);
+  it('rejects a valid username with the wrong password on write routes', async () => {
+    const bad = { Authorization: `Basic ${btoa('test-user:wrong')}`, ...JSON_HEADERS };
+    const res = await app.request(
+      '/api/products',
+      { method: 'POST', headers: bad, body: JSON.stringify({ name: 'X', url: 'https://a.example' }) },
+      env,
+    );
     expect(res.status).toBe(401);
   });
 
-  it('read endpoints require credentials too (whole app is private)', async () => {
-    expect((await get('/api/products', false)).status).toBe(401);
-    expect((await get('/api/products/1/snapshots', false)).status).toBe(401);
+  it('read endpoints are public (guest mode)', async () => {
+    expect((await get('/api/products', false)).status).toBe(200);
+    expect((await get('/api/products/1/snapshots', false)).status).toBe(200);
+  });
+
+  it('check triggers stay admin-only (they spend the check budget)', async () => {
+    expect((await post('/api/products/1/check', {}, false)).status).toBe(401);
+    expect((await post('/api/test-check', { url: 'https://a.example' }, false)).status).toBe(401);
   });
 
   it('health stays public for uptime checks', async () => {
@@ -222,7 +231,17 @@ describe('schedule endpoints', () => {
     expect((await put({ intervalMinutes: 30, start: '00:00', end: '24:00', days: [] })).status).toBe(400);
   });
 
-  it('requires auth like every other endpoint', async () => {
-    expect((await get('/api/schedule', false)).status).toBe(401);
+  it('is readable by guests but only writable by the admin', async () => {
+    expect((await get('/api/schedule', false)).status).toBe(200);
+    const res = await app.request(
+      '/api/schedule',
+      {
+        method: 'PUT',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ intervalMinutes: 30, start: '00:00', end: '24:00', days: [1] }),
+      },
+      env,
+    );
+    expect(res.status).toBe(401);
   });
 });

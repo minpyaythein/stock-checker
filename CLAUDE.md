@@ -17,7 +17,7 @@ before changing extraction, alerting, or the snapshot model — the reasoning li
 ## Commands
 
 ```bash
-./local_setup.sh   # one-shot local bootstrap: deps + .env + local D1 + dev server (idempotent)
+./local_setup.sh   # one-shot local bootstrap: deps + .dev.vars + local D1 + dev server (idempotent)
 
 npm run dev        # build web then `wrangler dev` at http://localhost:8787
 npm test           # vitest run (Workers pool + local D1)
@@ -103,5 +103,6 @@ See `src/money.ts`.
 (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, and the per-channel `DISCORD_WEBHOOK_STOCK` /
 `DISCORD_WEBHOOK_PRICE` / `DISCORD_WEBHOOK_ERROR` — each optional, unset disables that
 alert kind) are Worker secrets in prod (`wrangler secret put`) and live in git-ignored
-`.env` locally (wrangler 4.x loads it natively). Test values are hardcoded in
+`.dev.vars` locally (wrangler's local-secrets file; it takes precedence over `.env`, so
+keep local secrets only there). Test values are hardcoded in
 `vitest.config.ts`. Alert routing lives in `src/discord.ts` `webhookFor`/`dispatchAlerts`.

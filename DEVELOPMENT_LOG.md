@@ -262,6 +262,14 @@ A specific, dated record of what was built and decided. Read this when picking u
   The guest banner on the list says "…edit alerts", elsewhere "…edit the
   schedule", matching the mock's per-view copy.
 
+### 3.7 Local secrets consolidated to `.dev.vars` (2026-07-16)
+- Both `.env` and `.dev.vars` had accumulated locally, and wrangler silently
+  ignores `.env` whenever `.dev.vars` exists — so edits to `.env` did nothing.
+  Deleted `.env`; `.dev.vars` (wrangler's local-secrets file) is now the single
+  source for local secrets. `local_setup.sh`, both READMEs, ARCHITECTURE.md,
+  and CLAUDE.md updated to match. Earlier entries mentioning `.env` describe
+  the setup as it was then.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

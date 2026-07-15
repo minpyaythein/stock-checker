@@ -5,7 +5,7 @@
 # What it does (all idempotent — safe to re-run):
 #   1. checks Node.js is present
 #   2. installs root + web/ dependencies (only if missing)
-#   3. makes sure a local .env exists (secrets for the dev server)
+#   3. makes sure a local .dev.vars exists (secrets for the dev server)
 #   4. applies D1 migrations to the LOCAL SQLite db (miniflare, not remote)
 #   5. builds the dashboard and starts wrangler dev at http://localhost:8787
 #
@@ -47,10 +47,12 @@ else
 fi
 
 # 3. Local secrets -----------------------------------------------------------
-if [ ! -f .env ]; then
-  warn ".env not found — creating one with dev defaults."
+# .dev.vars is wrangler's local-secrets file. (It also takes precedence over
+# any .env file, so this is the single place local secrets live.)
+if [ ! -f .dev.vars ]; then
+  warn ".dev.vars not found — creating one with dev defaults."
   warn "Edit it to add Discord webhook URLs if you want to test alerts."
-  cat > .env <<'EOF'
+  cat > .dev.vars <<'EOF'
 # Local dev secrets — git-ignored, never commit real values.
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=dev-password
@@ -59,12 +61,12 @@ DISCORD_WEBHOOK_STOCK=
 DISCORD_WEBHOOK_PRICE=
 DISCORD_WEBHOOK_ERROR=
 EOF
-  ok "Wrote .env (ADMIN_USERNAME=admin / ADMIN_PASSWORD=dev-password)"
+  ok "Wrote .dev.vars (ADMIN_USERNAME=admin / ADMIN_PASSWORD=dev-password)"
 else
-  ok ".env present"
-  if ! grep -q '^ADMIN_USERNAME=' .env; then
-    warn "Your .env has no ADMIN_USERNAME — login now needs one."
-    warn "Add a line like  ADMIN_USERNAME=admin  to your .env before logging in."
+  ok ".dev.vars present"
+  if ! grep -q '^ADMIN_USERNAME=' .dev.vars; then
+    warn "Your .dev.vars has no ADMIN_USERNAME — login now needs one."
+    warn "Add a line like  ADMIN_USERNAME=admin  to your .dev.vars before logging in."
   fi
 fi
 
@@ -79,7 +81,7 @@ ok "Local D1 up to date"
 info "Building dashboard and starting the dev server…"
 echo
 ok "Dashboard + API will be at http://localhost:${PORT}"
-echo "   • Log in with the ADMIN_PASSWORD from .env to add/manage products."
+echo "   • Log in with the ADMIN_PASSWORD from .dev.vars to add/manage products."
 echo "   • Press Ctrl+C to stop."
 echo
 # npm run dev = build:web + wrangler dev (serves API, dashboard, and cron).

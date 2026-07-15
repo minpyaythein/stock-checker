@@ -83,12 +83,12 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
 **Quick start (local):**
 
 ```bash
-./local_setup.sh   # installs deps, sets up a local .env + D1, starts the dev server
+./local_setup.sh   # installs deps, sets up a local .dev.vars + D1, starts the dev server
 ```
 
 The script is idempotent (safe to re-run). It boots the API + dashboard at
 http://localhost:8787 against a local SQLite database — nothing touches
-Cloudflare. Log in with the `ADMIN_PASSWORD` from `.env` to add products.
+Cloudflare. Log in with the `ADMIN_PASSWORD` from `.dev.vars` to add products.
 
 **Manual commands:**
 
@@ -108,7 +108,7 @@ Running the commands by hand? Apply the local D1 migrations first
 
 ### Environment variables
 
-Set as Worker secrets (`wrangler secret put <NAME>`) in production; use `.env`
+Set as Worker secrets (`wrangler secret put <NAME>`) in production; use `.dev.vars`
 locally.
 
 | Variable | Required | Notes |
@@ -119,7 +119,7 @@ locally.
 | `DISCORD_WEBHOOK_PRICE` | no | Webhook for the price-target channel 📉. Unset = no price pings. Server-only. |
 | `DISCORD_WEBHOOK_ERROR` | no | Webhook for the broken-check channel ⚠️. Unset = no error pings. Server-only. |
 
-> `.env` is git-ignored — never commit real secrets.
+> `.dev.vars` is git-ignored — never commit real secrets.
 
 ---
 

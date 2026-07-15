@@ -124,7 +124,8 @@ is no cache-invalidation problem because nothing is ever updated in place.
   `DISCORD_WEBHOOK_STOCK` / `DISCORD_WEBHOOK_PRICE` / `DISCORD_WEBHOOK_ERROR` (each
   optional — an unset webhook disables that alert kind, and its 24 h reminder clock is
   only stamped on kinds that were actually sent).
-  Local dev uses `.env` (git-ignored; wrangler 4.x loads it natively).
+  Local dev uses `.dev.vars` (git-ignored; wrangler loads it for `wrangler dev` and it
+  takes precedence over any `.env` file, so it's the single local-secrets file).
 - **Future flag** — `AI_EXTRACT_ENABLED` + API key secret, unset in v1.
 
 ---

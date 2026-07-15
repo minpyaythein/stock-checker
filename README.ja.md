@@ -82,12 +82,12 @@
 **クイックスタート（ローカル）:**
 
 ```bash
-./local_setup.sh   # 依存関係のインストール、ローカル .env + D1 の準備、開発サーバー起動
+./local_setup.sh   # 依存関係のインストール、ローカル .dev.vars + D1 の準備、開発サーバー起動
 ```
 
 このスクリプトは冪等（何度実行しても安全）です。API とダッシュボードを
 http://localhost:8787 で、ローカルの SQLite データベースに対して起動します —
-Cloudflare には一切触れません。`.env` の `ADMIN_PASSWORD` でログインして商品を追加できます。
+Cloudflare には一切触れません。`.dev.vars` の `ADMIN_PASSWORD` でログインして商品を追加できます。
 
 **手動コマンド:**
 
@@ -107,7 +107,7 @@ npm run deploy    # Cloudflare Workers へデプロイ
 
 ### 環境変数
 
-本番では Worker シークレット（`wrangler secret put <NAME>`）、ローカルでは `.env`
+本番では Worker シークレット（`wrangler secret put <NAME>`）、ローカルでは `.dev.vars`
 に設定します。
 
 | 変数 | 必須 | 備考 |
@@ -118,7 +118,7 @@ npm run deploy    # Cloudflare Workers へデプロイ
 | `DISCORD_WEBHOOK_PRICE` | いいえ | 目標価格通知チャンネル 📉 の Webhook。未設定なら価格通知なし。サーバー専用。 |
 | `DISCORD_WEBHOOK_ERROR` | いいえ | チェック失敗通知チャンネル ⚠️ の Webhook。未設定ならエラー通知なし。サーバー専用。 |
 
-> `.env` は git 管理外 — 実際のシークレットは絶対にコミットしない。
+> `.dev.vars` は git 管理外 — 実際のシークレットは絶対にコミットしない。
 
 ---
 

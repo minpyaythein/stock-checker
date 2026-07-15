@@ -1,52 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiClient, type ProductRow } from '../api';
 import { useI18n } from '../i18n';
-import { formatDate, formatPrice } from '../format';
+import { formatDate, formatPrice, shortUrl } from '../format';
 import { Sparkline } from './Sparkline';
 import { StockBadge } from './StockBadge';
 
-type SortKey = 'name' | 'price' | 'stock' | 'checked';
-type Sort = { key: SortKey; dir: 'asc' | 'desc' };
-
-const SORT_STORAGE_KEY = 'stock-checker-sort';
-
-function loadSort(): Sort | null {
-  try {
-    const raw = localStorage.getItem(SORT_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Sort;
-    const keys: SortKey[] = ['name', 'price', 'stock', 'checked'];
-    if (keys.includes(parsed.key) && (parsed.dir === 'asc' || parsed.dir === 'desc')) {
-      return parsed;
-    }
-  } catch {
-    // fall through — corrupt value behaves like no value
-  }
-  return null;
-}
-
-/** The sortable value per column; null means "no data", which sorts last. */
-function sortValue(p: ProductRow, key: SortKey): string | number | null {
-  switch (key) {
-    case 'name':
-      return p.name;
-    case 'price':
-      return p.price;
-    case 'stock':
-      // in stock > out of stock > unknown
-      return p.in_stock === null ? null : p.in_stock === 1 ? 1 : 0;
-    case 'checked':
-      // ISO-8601 UTC strings compare correctly as text
-      return p.checked_at;
-  }
-}
+/** Prices from the product's recent snapshots (its own currency only), oldest → newest. */
+type Series = Record<number, number[]>;
 
 export function ProductList() {
   const { locale, t } = useI18n();
   const [products, setProducts] = useState<ProductRow[] | null>(null);
-  const [sparks, setSparks] = useState<Record<number, number[]>>({});
+  const [series, setSeries] = useState<Series>({});
   const [error, setError] = useState<string | null>(null);
-  const [sort, setSort] = useState<Sort | null>(loadSort);
 
   useEffect(() => {
     apiClient
@@ -57,82 +23,86 @@ export function ProductList() {
           rows.map(async (p) => {
             const snaps = await apiClient.snapshots(p.id, 30);
             const prices = snaps
-              .map((s) => s.price)
-              .filter((v): v is number => v !== null)
+              .filter((s) => s.price !== null && s.currency === p.currency)
+              .map((s) => s.price as number)
               .reverse();
             return [p.id, prices] as const;
           }),
         );
-        setSparks(Object.fromEntries(entries));
+        setSeries(Object.fromEntries(entries));
       })
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  const sorted = useMemo(() => {
-    if (!products || !sort) return products;
-    const dirMul = sort.dir === 'desc' ? -1 : 1;
-    return [...products].sort((a, b) => {
-      const av = sortValue(a, sort.key);
-      const bv = sortValue(b, sort.key);
-      // no-data rows sink to the bottom in either direction
-      if (av === null && bv === null) return 0;
-      if (av === null) return 1;
-      if (bv === null) return -1;
-      const base =
-        typeof av === 'string' ? av.localeCompare(bv as string, locale) : av - (bv as number);
-      return base * dirMul;
-    });
-  }, [products, sort, locale]);
-
-  function toggleSort(key: SortKey) {
-    const next: Sort =
-      sort?.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' };
-    setSort(next);
-    localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify(next));
-  }
-
-  function sortHeader(key: SortKey, label: string) {
-    const active = sort?.key === key;
-    const dir = active ? sort.dir : null;
-    return (
-      <th aria-sort={dir === null ? undefined : dir === 'asc' ? 'ascending' : 'descending'}>
-        <button type="button" className="sort" onClick={() => toggleSort(key)}>
-          {label}
-          {dir && <span aria-hidden="true">{dir === 'asc' ? ' ▲' : ' ▼'}</span>}
-        </button>
-      </th>
-    );
-  }
-
   if (error) return <p className="error-text">{t('failedLoad')}: {error}</p>;
-  if (sorted === null || sorted === undefined) return <p className="muted">{t('loading')}</p>;
-  if (sorted.length === 0) return <p className="muted">{t('noProducts')}</p>;
+  if (products === null) return <p className="muted">{t('loading')}</p>;
+
+  const inStock = products.filter((p) => p.in_stock === 1).length;
 
   return (
-    <table>
-      <thead>
-        <tr>
-          {sortHeader('name', t('colProduct'))}
-          {sortHeader('price', t('colPrice'))}
-          {sortHeader('stock', t('colStock'))}
-          <th>{t('colTrend')}</th>
-          {sortHeader('checked', t('colLastChecked'))}
-        </tr>
-      </thead>
-      <tbody>
-        {sorted.map((p) => (
-          <tr key={p.id}>
-            <td>
-              <a href={`#/product/${p.id}`}>{p.name}</a>
-              {p.active === 0 && <span className="muted"> {t('paused')}</span>}
-            </td>
-            <td>{formatPrice(p.price, p.currency, locale)}</td>
-            <td><StockBadge inStock={p.in_stock} status={p.status} /></td>
-            <td><Sparkline values={sparks[p.id] ?? []} /></td>
-            <td className="muted">{formatDate(p.checked_at, locale, t('never'))}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="view-anim">
+      <div className="page-head list-head">
+        <h2>{t('listTitle')}</h2>
+        <p>{t('listSubtitle', { count: String(products.length), inStock: String(inStock) })}</p>
+      </div>
+
+      {products.length === 0 ? (
+        <p className="muted">{t('noProducts')}</p>
+      ) : (
+        <div className="card-grid">
+          {products.map((p) => {
+            const prices = series[p.id] ?? [];
+            const diff = prices.length >= 2 ? prices[prices.length - 1] - prices[prices.length - 2] : 0;
+            const dir = diff < 0 ? 'down' : diff > 0 ? 'up' : 'flat';
+            return (
+              <a key={p.id} className="pcard" href={`#/product/${p.id}`}>
+                <div className="pcard-head">
+                  <div className="pcard-id">
+                    <div className="pcard-name">{p.name}</div>
+                    <div className="pcard-url">{shortUrl(p.url)}</div>
+                  </div>
+                  {p.active === 0 ? (
+                    <span className="badge unknown">{t('paused')}</span>
+                  ) : (
+                    <StockBadge inStock={p.in_stock} status={p.status} />
+                  )}
+                </div>
+                <div className="pcard-price-row">
+                  <span className="pcard-price">{formatPrice(p.price, p.currency, locale)}</span>
+                  {diff !== 0 && (
+                    <span className={`chip ${dir}`}>
+                      {dir === 'down' ? '▼' : '▲'} {formatPrice(Math.abs(diff), p.currency, locale)}
+                    </span>
+                  )}
+                </div>
+                <Sparkline values={prices} id={p.id} dir={dir} />
+                <div className="pcard-foot">
+                  <span>{t('checkedWhen', { when: formatDate(p.checked_at, locale, t('never')) })}</span>
+                  {p.target_price !== null && p.target_currency && (
+                    <span className="pcard-alert">
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+                      </svg>
+                      {formatPrice(p.target_price, p.target_currency, locale)}
+                    </span>
+                  )}
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

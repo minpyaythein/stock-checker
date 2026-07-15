@@ -34,7 +34,7 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <div className="login-screen">
+    <div className="login-screen view-anim">
       <div className="login-toggles">
         <ThemeToggle />
         <LangToggle />

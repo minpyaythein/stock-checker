@@ -1,7 +1,7 @@
-import { useI18n } from '../i18n';
+import { useI18n, type MessageKey } from '../i18n';
 
 /** "Read-only preview" notice shown on every page while browsing as a guest. */
-export function GuestBanner() {
+export function GuestBanner({ body = 'guestBannerBody' }: { body?: MessageKey }) {
   const { t } = useI18n();
   return (
     <div className="guest-banner">
@@ -22,7 +22,7 @@ export function GuestBanner() {
       </span>
       <div className="text">
         <div className="title">{t('guestBannerTitle')}</div>
-        <div className="body">{t('guestBannerBody')}</div>
+        <div className="body">{t(body)}</div>
       </div>
       <a href="#/login">
         <button type="button">{t('logIn')}</button>

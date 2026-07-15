@@ -93,7 +93,7 @@ export function Settings({ loggedIn }: { loggedIn: boolean }) {
   });
 
   return (
-    <div className="settings">
+    <div className="settings view-anim">
       <p className="back-link">
         <a href="#/">{t('backToList')}</a>
       </p>

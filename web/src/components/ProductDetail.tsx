@@ -1,19 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiClient, type ProductRow, type SnapshotRow } from '../api';
 import { useI18n } from '../i18n';
-import { currencySymbol, displayToMinor, formatDate, formatPrice, minorToDisplay } from '../format';
+import { currencySymbol, displayToMinor, formatDate, formatPrice, minorToDisplay, shortUrl } from '../format';
 import { PriceChart } from './PriceChart';
 import { StockBadge } from './StockBadge';
-
-/** "komodostation.com/product/steam-deck_jpy" — hostname + path, no scheme/query. */
-function shortUrl(url: string): string {
-  try {
-    const u = new URL(url);
-    return u.hostname + (u.pathname !== '/' ? u.pathname.replace(/\/$/, '') : '');
-  } catch {
-    return url;
-  }
-}
 
 export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean }) {
   const { locale, t } = useI18n();
@@ -60,8 +50,8 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
     </p>
   );
 
-  if (error) return <div className="detail">{backLink}<p className="error-text">{error}</p></div>;
-  if (product === null) return <div className="detail">{backLink}<p className="muted">{t('notFound')}</p></div>;
+  if (error) return <div className="detail view-anim">{backLink}<p className="error-text">{error}</p></div>;
+  if (product === null) return <div className="detail view-anim">{backLink}<p className="muted">{t('notFound')}</p></div>;
 
   async function action(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -102,7 +92,7 @@ export function ProductDetail({ id, loggedIn }: { id: number; loggedIn: boolean 
   const targetCurrency = product.target_currency ?? product.currency;
 
   return (
-    <div className="detail">
+    <div className="detail view-anim">
       {backLink}
 
       <div className="detail-header">

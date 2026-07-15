@@ -47,11 +47,19 @@ export default function App() {
   }
 
   let view = <ProductList />;
-  if (route === '#/add') view = <AddProduct />;
-  else if (route === '#/settings') view = <Settings loggedIn={loggedIn} />;
-  else if (route.startsWith('#/product/')) {
+  let isList = true;
+  if (route === '#/add') {
+    view = <AddProduct />;
+    isList = false;
+  } else if (route === '#/settings') {
+    view = <Settings loggedIn={loggedIn} />;
+    isList = false;
+  } else if (route.startsWith('#/product/')) {
     const id = Number(route.slice('#/product/'.length));
-    view = Number.isFinite(id) ? <ProductDetail id={id} loggedIn={loggedIn} /> : <ProductList />;
+    if (Number.isFinite(id)) {
+      view = <ProductDetail id={id} loggedIn={loggedIn} />;
+      isList = false;
+    }
   }
 
   return (
@@ -89,6 +97,27 @@ export default function App() {
             </>
           ) : (
             <>
+              {route !== '#/settings' && (
+                <a href="#/settings">
+                  <button className="ghost icon-label">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7 L12 12 L15.5 14" />
+                    </svg>
+                    {t('checkSchedule')}
+                  </button>
+                </a>
+              )}
               <a href="#/login">
                 <button className="icon-label">
                   <svg
@@ -109,31 +138,12 @@ export default function App() {
                   {t('logIn')}
                 </button>
               </a>
-              <a href="#/settings">
-                <button className="ghost icon-label">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7 L12 12 L15.5 14" />
-                  </svg>
-                  {t('checkSchedule')}
-                </button>
-              </a>
             </>
           )}
         </nav>
       </header>
-      <main className="app-main">
-        {!loggedIn && <GuestBanner />}
+      <main className={isList ? 'app-main wide' : 'app-main'}>
+        {!loggedIn && <GuestBanner body={isList ? 'guestBannerBodyAlerts' : 'guestBannerBody'} />}
         {view}
       </main>
     </>

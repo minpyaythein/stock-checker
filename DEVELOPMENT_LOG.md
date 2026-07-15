@@ -241,6 +241,27 @@ A specific, dated record of what was built and decided. Read this when picking u
   switcher was mock-only scaffolding and not built, and the account menu keeps
   "Administrator" instead of the mock's email. All new strings in EN + JA.
 
+### 3.6 Card-grid product list + view transitions (2026-07-15)
+- The product list went from a sortable table to the mock's card grid
+  (`auto-fill, minmax(322px, 1fr)`, page column widened to 1080px): each card is
+  one product — name + short URL, status pill, mono price with a change chip vs
+  the previous check, a gradient sparkline colored by the latest move (green =
+  just dropped, red = rose, gray = flat), and a footer with the last-checked
+  time plus a bell + target when a price alert is set. Page head: "Tracked
+  products" with a live "{n} products monitored · {n} in stock right now" line.
+- The table's column sorting (and its localStorage preference) was dropped with
+  the table — the mock has no sort UI and the 20-product cap keeps the grid
+  scannable without it.
+- Every view now fades up on navigation (0.19 s `fade-up`, `.view-anim` on each
+  page root; the sticky header stays put — ours persists across routes instead
+  of re-rendering per view like the mock's).
+- Guest header: a ghost "Check schedule" button + primary "Log in" (the
+  schedule button hides on the settings page itself — you're already there;
+  a mock follow-up restored it after briefly dropping it). The mock's button
+  order differs between views; ours is consistently schedule-then-login.
+  The guest banner on the list says "…edit alerts", elsewhere "…edit the
+  schedule", matching the mock's per-view copy.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

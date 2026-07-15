@@ -2,6 +2,16 @@ import type { Locale } from './i18n';
 
 const ZERO_DECIMAL = new Set(['JPY', 'KRW']);
 
+/** "komodostation.com/product/steam-deck_jpy" — hostname + path, no scheme/query. */
+export function shortUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    return u.hostname + (u.pathname !== '/' ? u.pathname.replace(/\/$/, '') : '');
+  } catch {
+    return url;
+  }
+}
+
 const INTL_LOCALE: Record<Locale, string> = { en: 'en-US', ja: 'ja-JP' };
 
 export function formatPrice(minor: number | null, currency: string | null, locale: Locale = 'en'): string {

@@ -73,7 +73,7 @@ export function AddProduct() {
 
   const result = preview?.result;
   return (
-    <form className="stack" onSubmit={(e) => e.preventDefault()}>
+    <form className="stack view-anim" onSubmit={(e) => e.preventDefault()}>
       <h2>{t('addTitle')}</h2>
       <input
         placeholder={t('namePlaceholder')}

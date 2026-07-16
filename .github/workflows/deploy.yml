@@ -32,6 +32,11 @@ jobs:
           npm ci
           npm ci --prefix web
 
+      # The Workers test pool reads wrangler.toml, whose assets.directory
+      # (web/dist) must exist — so the web bundle builds before tests run.
+      - name: Build web dashboard
+        run: npm run build:web
+
       - name: Test
         run: npm test
 

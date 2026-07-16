@@ -313,6 +313,17 @@ A specific, dated record of what was built and decided. Read this when picking u
 - Dormant until the feature branch merges to `main` and the two repo secrets are
   added; manual `npm run deploy` keeps working regardless.
 
+### 4.4 Edge rate-limiting rule (2026-07-17)
+
+- The planned WAF rule is live on the `minpyaythein.dev` zone (free plan includes
+  exactly one rate-limiting rule): URI path starts with `/api/`, more than 30
+  requests per 10 s from one IP → block. Blocked requests never reach the Worker,
+  so this also shields the free tier's request quota — the defense in-Worker
+  throttling can't provide.
+- This completes the auth threat model documented in ARCHITECTURE.md §8: long
+  random password makes brute force mathematically irrelevant; the edge rule
+  makes it expensive to even try.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

@@ -166,7 +166,8 @@ is no cache-invalidation problem because nothing is ever updated in place.
    auth validated on *every* write request, so the login form is not the only
    credential surface; a widget there would be security theater. The real defenses are
    a long random password (makes brute force mathematically irrelevant) and an edge
-   rate-limiting rule at deploy time — which also protects the free tier's 100k
+   rate-limiting rule (live on the zone: >30 requests to `/api/*` per 10 s from one
+   IP → blocked at the WAF) — which also protects the free tier's 100k
    requests/day quota from bot noise, something in-Worker throttling can't do (the
    request has already counted by the time Worker code runs). Turnstile becomes worth
    revisiting only if auth ever moves to sessions/tokens.

@@ -11,6 +11,9 @@ name: Deploy
 on:
   push:
     branches: [main]
+    paths-ignore: # docs-only pushes don't need a deploy
+      - "**.md"
+      - "docs/**"
   workflow_dispatch: # manual "Run workflow" button as a fallback
 
 jobs:

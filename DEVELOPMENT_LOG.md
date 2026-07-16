@@ -324,6 +324,18 @@ A specific, dated record of what was built and decided. Read this when picking u
   random password makes brute force mathematically irrelevant; the edge rule
   makes it expensive to even try.
 
+### 4.5 Merged to main; CI's first runs (2026-07-17)
+
+- `feature/stock-checker-v1` merged to `main` (113/113 tests green before and
+  after) — all 17 planned tasks complete. The push activated the deploy workflow,
+  whose first two runs caught real environment drift:
+  1. the Workers vitest pool needs `web/dist` to exist (wrangler.toml declares it
+     as the assets dir) — fresh checkouts don't have it, so CI builds the web
+     bundle before testing;
+  2. wrangler's Node floor is 22, not the 20 the workflow (and READMEs) assumed.
+- Third run fully green: build → test → migrations → deploy. Docs-only pushes
+  (`**.md`, `docs/**`) no longer trigger deploys via `paths-ignore`.
+
 ---
 
 ## Frozen facts (keep consistent everywhere)

@@ -79,7 +79,7 @@ hosting at exactly $0. It's also a deliberate portfolio piece.
 
 ## Getting started
 
-**Prerequisites:** Node.js 20+, npm. A Cloudflare account is only needed to deploy — you can run everything locally without one.
+**Prerequisites:** Node.js 22+ (wrangler's minimum), npm. A Cloudflare account is only needed to deploy — you can run everything locally without one.
 
 **Quick start (local):**
 

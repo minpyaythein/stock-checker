@@ -4,9 +4,9 @@ A plain-English tour of the design and the reasoning behind it, written so it ca
 defended out loud. `README.md` is the setup/usage companion; this file is the "explain
 it to an interviewer" one.
 
-> **Status note (2026-07-08):** the design is approved but implementation has just
-> begun, so this doc currently explains the *decided* architecture. The "Key parts in
-> code" section gets filled with real snippets as the code lands.
+> **Status note (2026-07-16):** v1 is implemented and live on Cloudflare's free tier
+> at https://stock-checker.minpyaythein.dev. The "Key parts in code" section
+> is still to be filled with real snippets from the shipped code.
 
 ---
 

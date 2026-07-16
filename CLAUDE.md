@@ -106,3 +106,8 @@ alert kind) are Worker secrets in prod (`wrangler secret put`) and live in git-i
 `.dev.vars` locally (wrangler's local-secrets file; it takes precedence over `.env`, so
 keep local secrets only there). Test values are hardcoded in
 `vitest.config.ts`. Alert routing lives in `src/discord.ts` `webhookFor`/`dispatchAlerts`.
+
+Production is live at https://stock-checker.minpyaythein.dev (custom domain on the
+`minpyaythein.dev` Cloudflare zone; the workers.dev URL is disabled — attaching a
+route disables it by default). First deployed 2026-07-16; see DEVELOPMENT_LOG
+Phase 4 for the deploy steps.

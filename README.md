@@ -12,8 +12,9 @@ tracks stock availability and price on a schedule you control, charts the histor
 web dashboard, and pings Discord when an item is in stock or at your target price. Runs
 entirely on Cloudflare's free tier.
 
-> **Status:** in development — design approved 2026-07-08, implementation in progress.
-> Sections below describe the intended usage and are updated as features land.
+> **Status:** live — deployed to Cloudflare Workers on 2026-07-16.
+> **Demo:** https://stock-checker.minpyaythein.dev — browse freely (read-only
+> guest mode); changes need the admin login.
 
 ---
 
@@ -138,9 +139,22 @@ never a guess.
 
 ## Deployment
 
-`npm run deploy` publishes the Worker (API + dashboard + cron) to Cloudflare. Configure
-the D1 binding and cron schedule in `wrangler.toml`, secrets via `wrangler secret put`.
-Free tier covers everything at this project's scale.
+First deploy (one-time setup):
+
+1. `npx wrangler login`
+2. Create the production database — `npx wrangler d1 create stock-checker` — and put
+   the `database_id` it prints into `wrangler.toml`.
+3. Apply the schema remotely: `npx wrangler d1 migrations apply stock-checker --remote`
+4. Set the secrets from the table above: `npx wrangler secret put <NAME>` (each one
+   prompts for the value).
+5. `npm run deploy` — builds the dashboard and publishes the Worker (API + dashboard +
+   cron trigger) in one go.
+
+After that, shipping an update is just `npm run deploy` — or just pushing: a GitHub
+Actions workflow (`.github/workflows/deploy.yml`) tests, applies pending D1 migrations,
+and deploys on every push to `main`. It needs two repository secrets
+(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); manual deploys keep working either
+way. Free tier covers everything at this project's scale.
 
 ---
 

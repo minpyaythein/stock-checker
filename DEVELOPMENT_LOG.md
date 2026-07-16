@@ -272,6 +272,49 @@ A specific, dated record of what was built and decided. Read this when picking u
 
 ---
 
+## Phase 4: Deployment (2026-07-16)
+
+### 4.1 First production deploy
+
+- Live at **https://stock-checker.minpyaythein.dev** — the dashboard doubles
+  as the public read-only demo (guest mode).
+- Steps: created the production D1 `stock-checker` (Cloudflare dashboard), replaced
+  the `local-placeholder` `database_id` in `wrangler.toml` with the real one, applied
+  both migrations with `--remote`, set the five Worker secrets (`wrangler secret put`,
+  values reused from `.dev.vars` — the admin password there was already a strong
+  random one), then `npm run deploy`. Cron trigger `*/15 * * * *` registered on deploy.
+- Verified live: `GET /api/health` → `{"ok":true}`, `GET /api/products` → `[]`
+  (remote D1 answering), `/` serves the dashboard.
+
+### 4.2 Custom domain (2026-07-16)
+
+- `minpyaythein.dev` (Porkbun-registered, portfolio on Vercel) moved its DNS to a
+  free Cloudflare zone: the two Vercel records (apex `A` + `www` CNAME) were
+  recreated **DNS-only** (grey cloud — proxying them would put Cloudflare in front
+  of Vercel and break its TLS), then nameservers swapped at Porkbun. Zero portfolio
+  downtime — identical records, different servers answering.
+- Worker attached via `routes = [{ pattern = "stock-checker.minpyaythein.dev",
+  custom_domain = true }]` in `wrangler.toml`; Cloudflare creates the DNS record and
+  TLS cert on deploy. Attaching a route **disables the workers.dev URL by default** —
+  kept that way on purpose: one canonical URL.
+- Why a custom domain at all: workers.dev hostnames can't carry zone WAF rules; the
+  planned free rate-limiting rule (edge-side brute-force defense for Basic auth)
+  needs the zone. That rule is the remaining follow-up.
+
+### 4.3 CI: push-to-main auto-deploy (2026-07-16)
+
+- `.github/workflows/deploy.yml`: on every push to `main` (or manual dispatch) —
+  install root + `web/` deps, `npm test`, `wrangler d1 migrations apply --remote`
+  (idempotent; picks up any new migration files), then `npm run deploy`.
+- Chose GitHub Actions over Cloudflare's dashboard Git integration so the pipeline
+  itself is versioned code in the repo. Auth is a scoped API token
+  (`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` GitHub repo secrets) — the
+  Worker's runtime secrets are untouched by deploys.
+- Dormant until the feature branch merges to `main` and the two repo secrets are
+  added; manual `npm run deploy` keeps working regardless.
+
+---
+
 ## Frozen facts (keep consistent everywhere)
 
 - Project name: **Stock Checker**.

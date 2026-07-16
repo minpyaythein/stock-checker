@@ -11,8 +11,9 @@
 スケジュールで在庫状況と価格をチェックし、Web ダッシュボードに履歴をグラフ表示、在庫あり・
 目標価格到達のタイミングで Discord に通知します。Cloudflare の無料枠だけで動作します。
 
-> **ステータス:** 開発中 — 2026-07-08 に設計承認、実装進行中。
-> 以下の内容は想定される使い方で、機能の実装に合わせて更新していきます。
+> **ステータス:** 稼働中 — 2026-07-16 に Cloudflare Workers へデプロイ済み。
+> **デモ:** https://stock-checker.minpyaythein.dev — ログインなしで自由に
+> 閲覧できます（読み取り専用ゲストモード）。変更には管理者ログインが必要です。
 
 ---
 
@@ -135,9 +136,22 @@ npm run deploy    # Cloudflare Workers へデプロイ
 
 ## デプロイ
 
-`npm run deploy` で Worker（API + ダッシュボード + cron）を Cloudflare に公開します。
-D1 バインディングと cron スケジュールは `wrangler.toml`、シークレットは
-`wrangler secret put` で設定。この規模なら無料枠で完結します。
+初回デプロイ（一度だけのセットアップ）:
+
+1. `npx wrangler login`
+2. 本番データベースを作成 — `npx wrangler d1 create stock-checker` — 出力された
+   `database_id` を `wrangler.toml` に記入。
+3. スキーマをリモートに適用: `npx wrangler d1 migrations apply stock-checker --remote`
+4. 上の表のシークレットを設定: `npx wrangler secret put <NAME>`（それぞれ値の入力を
+   求められます）。
+5. `npm run deploy` — ダッシュボードのビルドと Worker（API + ダッシュボード + cron
+   トリガー）の公開を一括で実行。
+
+以降の更新は `npm run deploy` だけ — もしくは push するだけです。GitHub Actions の
+ワークフロー（`.github/workflows/deploy.yml`）が `main` への push ごとにテスト →
+未適用の D1 マイグレーション適用 → デプロイを実行します。リポジトリシークレット
+2 つ（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`）が必要で、手動デプロイも
+引き続き使えます。この規模なら無料枠で完結します。
 
 ---
 

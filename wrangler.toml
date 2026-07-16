@@ -1,0 +1,24 @@
+name = "stock-checker"
+main = "src/index.ts"
+compatibility_date = "2025-09-06"
+
+# Cloudflare creates the DNS record + TLS cert for this hostname on deploy.
+routes = [
+  { pattern = "stock-checker.minpyaythein.dev", custom_domain = true }
+]
+
+# Fires at the schedule's finest granularity (15 min); src/index.ts gates
+# each tick against the user-configured schedule stored in D1.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stock-checker"
+database_id = "a0021b35-5edb-4624-87fb-99f0df61b1cc"
+migrations_dir = "migrations"
+
+[assets]
+directory = "web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
